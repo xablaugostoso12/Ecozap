@@ -403,4 +403,3309 @@
   }
   .chat-head-title {
     font-size: 16px;
-    font-weight:
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-head-sub {
+    font-size: 11px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-head-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .head-icon {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .head-icon:active {
+    background: rgba(255,255,255,0.15);
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 52px;
+    right: 10px;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    z-index: 40;
+    min-width: 180px;
+    display: none;
+    overflow: hidden;
+  }
+  .dropdown-menu.open {
+    display: block;
+  }
+  .dropdown-item {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+  }
+  .dropdown-item:last-child {
+    border-bottom: none;
+  }
+
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px;
+    background-color: var(--chat-bg);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  body.dark-theme .messages-area {
+    background-color: #000000 !important;
+  }
+
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 82%;
+    user-select: none;
+  }
+  .msg-row.out {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  .msg-row.in {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+  .msg-bubble {
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--bubble-in);
+    color: var(--bubble-text);
+    font-size: 14.5px;
+    line-height: 1.38;
+    word-break: break-word;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+    position: relative;
+  }
+  .msg-row.out .msg-bubble {
+    background: var(--bubble-out);
+  }
+  .msg-bubble.sticker-mode {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 2px;
+  }
+  .msg-sender {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .msg-link {
+    color: #1A73E8 !important;
+    text-decoration: underline;
+    font-weight: 500;
+  }
+  body.dark-theme .msg-link {
+    color: #4DA3FF !important;
+  }
+  .msg-meta {
+    font-size: 10px;
+    color: var(--bubble-meta);
+    margin-top: 3px;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .msg-media-img {
+    max-width: 230px;
+    max-height: 260px;
+    border-radius: 8px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .msg-sticker-img {
+    width: 128px;
+    height: 128px;
+    object-fit: contain;
+    display: block;
+  }
+  .msg-sticker-emoji {
+    font-size: 76px;
+    line-height: 1.05;
+    display: block;
+  }
+  .msg-media-vid {
+    max-width: 240px;
+    max-height: 260px;
+    border-radius: 8px;
+    display: block;
+  }
+  .audio-bubble-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.06);
+    cursor: pointer;
+    min-width: 175px;
+  }
+  body.dark-theme .audio-bubble-btn {
+    background: rgba(255,255,255,0.08);
+  }
+  .audio-bubble-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .file-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.06);
+    min-width: 200px;
+  }
+  body.dark-theme .file-card {
+    background: rgba(255,255,255,0.07);
+  }
+  .progress-bar {
+    height: 5px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+  }
+
+  .chat-footer {
+    background: var(--input-bg);
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 22px;
+    border: 1px solid var(--border-color);
+    background: var(--input-box);
+    color: var(--text-primary);
+    font-size: 15px;
+    outline: none;
+  }
+  .rec-bar {
+    flex: 1;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 22px;
+    background: var(--input-box);
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+  }
+  .rec-bar.active {
+    display: flex;
+  }
+  .rec-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--danger);
+    flex-shrink: 0;
+  }
+  .rec-time {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .rec-mini-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .send-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 17px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .tool-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 20px;
+    padding: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    z-index: 12;
+  }
+  .locked-banner {
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 12px;
+    font-size: 13px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  /* STICKER & GIF DRAWER */
+  .sticker-drawer {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-color);
+    height: 220px;
+    display: none;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sticker-drawer.open {
+    display: flex;
+  }
+  .drawer-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .drawer-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+  .drawer-tab.active {
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+  }
+  .drawer-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    align-items: center;
+    justify-items: center;
+  }
+  .sticker-cell {
+    width: 66px;
+    height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-main);
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+  }
+  .sticker-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .audio-tag {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  /* SETTINGS & SUB-SCREENS */
+  .sub-header {
+    background: var(--bg-header);
+    color: var(--header-text);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--bg-main);
+  }
+  .card-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+    gap: 10px;
+  }
+  .setting-row:last-child {
+    border-bottom: none;
+  }
+  .setting-text h4 {
+    font-size: 14.5px;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .setting-text p {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal-box {
+    background: var(--bg-main);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 16px;
+    width: 100%;
+    max-width: 380px;
+    max-height: 85dvh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .action-list-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* CALL OVERLAY */
+  .call-overlay {
+    position: fixed;
+    inset: 0;
+    background: #0B141A;
+    color: #fff;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 16px;
+  }
+  .call-overlay.open {
+    display: flex;
+  }
+  .call-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #111B21;
+    margin: 12px 0;
+  }
+  #remoteVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  #localVideo {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 105px;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid var(--accent);
+    background: #000;
+    display: none;
+    z-index: 5;
+  }
+  .call-avatar-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .call-avatar-fallback img, .call-avatar-fallback .big-initial {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+    background: #2A3942;
+  }
+  .call-controls {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .call-ctrl-btn {
+    padding: 12px 15px;
+    border-radius: 999px;
+    border: none;
+    background: #233138;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .call-ctrl-btn.active {
+    background: var(--accent);
+  }
+  .call-ctrl-btn.end {
+    background: var(--danger);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20,24,28,0.92);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    z-index: 200;
+    display: none;
+    text-align: center;
+    max-width: 90%;
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. TELA DE ENTRAR / CRIAR CONTA -->
+<div id="screenAuth" class="screen">
+  <div class="auth-box">
+    <div class="logo-title">EcoZap</div>
+    <div class="logo-sub">Conexão direta P2P • 100% Local • v1.1</div>
+
+    <div class="auth-tabs">
+      <button id="tabAuthLogin" type="button" class="auth-tab active" onclick="switchAuthMode('login')">Entrar</button>
+      <button id="tabAuthRegister" type="button" class="auth-tab" onclick="switchAuthMode('register')">Criar Conta</button>
+    </div>
+
+    <div id="registerNameGroup" style="display:none">
+      <label class="field-label">Seu Nome</label>
+      <input id="authName" class="input-ctrl" type="text" placeholder="Ex: João Silva">
+    </div>
+
+    <label class="field-label">Seu @ (arroba único)</label>
+    <input id="authHandle" class="input-ctrl" type="text" placeholder="Ex: @joao123">
+
+    <div id="registerGmailGroup" style="display:none">
+      <label class="field-label">Seu Gmail (obrigatório para criar conta)</label>
+      <input id="authGmail" class="input-ctrl" type="email" placeholder="Ex: seuemail@gmail.com">
+    </div>
+
+    <label class="field-label">Senha Local</label>
+    <input id="authPass" class="input-ctrl" type="password" placeholder="Digite sua senha">
+
+    <button id="btnAuthSubmit" class="btn btn-primary" onclick="handleAuthSubmit()">Entrar</button>
+  </div>
+</div>
+
+<!-- 1.5 TELA DE TERMOS DE USO -->
+<div id="screenTerms" class="screen">
+  <div class="auth-box">
+    <div class="logo-title">Termos de Uso</div>
+    <div class="logo-sub">Leia e confirme para ativar sua conta no EcoZap</div>
+    <div class="terms-card">
+      <p><strong>1. Armazenamento Local:</strong> Todas as suas mensagens, perfil, contatos, figurinhas e configurações ficam salvos exclusivamente neste dispositivo.</p><br>
+      <p><strong>2. Comunicação P2P:</strong> As conversas, arquivos e chamadas são transmitidos diretamente entre os aparelhos conectados.</p><br>
+      <p><strong>3. Responsabilidade:</strong> Você é responsável pelo conteúdo compartilhado, pelo gerenciamento dos grupos que criar e pela guarda da sua senha local.</p>
+    </div>
+    <label class="check-row">
+      <input type="checkbox" id="acceptTermsCheck">
+      <span>Li e aceito os Termos de Uso do EcoZap</span>
+    </label>
+    <button class="btn btn-primary" onclick="confirmTerms()">Aceitar e Continuar</button>
+  </div>
+</div>
+
+<!-- 2. TELA PRINCIPAL (HOME) -->
+<div id="screenHome" class="screen">
+  <div class="home-header">
+    <div class="home-top-row">
+      <div class="app-brand">
+        <span>EcoZap</span>
+        <span id="connDot" class="conn-dot" title="Status P2P"></span>
+      </div>
+      <div class="home-actions">
+        <button class="icon-btn" onclick="openAddContactModal()">+ Contato</button>
+        <button class="icon-btn" onclick="openCreateGroupModal()">+ Grupo</button>
+      </div>
+    </div>
+    <input id="searchInput" class="search-bar" type="text" placeholder="Pesquisar contatos, @ ou grupos..." oninput="renderChatList()">
+  </div>
+
+  <div id="chatList" class="chat-list"></div>
+
+  <!-- Foto de perfil no canto inferior direito -> Configurações -->
+  <div id="fabProfile" class="fab-profile" onclick="openSettings()" title="Configurações"></div>
+</div>
+
+<!-- 3. TELA DE CHAT -->
+<div id="screenChat" class="screen">
+  <div class="chat-header">
+    <button class="back-btn" onclick="closeChat()">←</button>
+    <div id="chatHeadAvatar" class="avatar avatar-sm"></div>
+    <div class="chat-head-info" onclick="openChatDetails()">
+      <div id="chatHeadTitle" class="chat-head-title">Contato</div>
+      <div id="chatHeadSub" class="chat-head-sub">offline</div>
+    </div>
+    <div class="chat-head-btns">
+      <button id="btnAudioCall" class="head-icon" onclick="startCall(false)" title="Chamada de Voz">📞</button>
+      <button id="btnVideoCall" class="head-icon" onclick="startCall(true)" title="Videochamada">📹</button>
+      <button id="btnChatMenu" class="head-icon" onclick="toggleChatDropdown()">⋮</button>
+    </div>
+    <div id="chatDropdown" class="dropdown-menu"></div>
+  </div>
+
+  <div id="messagesArea" class="messages-area"></div>
+
+  <!-- Painel de Figurinhas e GIFs -->
+  <div id="stickerDrawer" class="sticker-drawer">
+    <div class="drawer-tabs">
+      <div id="tabStickers" class="drawer-tab active" onclick="switchDrawerTab('stickers')">Figurinhas</div>
+      <div id="tabGifs" class="drawer-tab" onclick="switchDrawerTab('gifs')">GIFs</div>
+    </div>
+    <div id="drawerGrid" class="drawer-grid"></div>
+  </div>
+
+  <div id="chatLockedBanner" class="locked-banner" style="display:none;"></div>
+
+  <div id="chatFooter" class="chat-footer">
+    <button class="tool-btn" type="button" onclick="toggleStickerDrawer()" title="Figurinhas e GIFs">😊</button>
+    <button class="tool-btn" type="button" onclick="openAttachMenu()" title="Foto, Vídeo ou Arquivo">📎</button>
+    <input id="msgInput" class="chat-input" type="text" placeholder="Mensagem" oninput="handleTyping()" onkeydown="if(event.key==='Enter') handleSendOrAudioButton()">
+
+    <div id="chatRecBar" class="rec-bar">
+      <span id="chatRecDot" class="rec-dot"></span>
+      <span id="chatRecTime" class="rec-time">00:00 / 20:00</span>
+      <button id="btnPauseChatAudio" type="button" class="rec-mini-btn" onclick="togglePauseChatAudio()">⏸ Pausar</button>
+      <button type="button" class="rec-mini-btn" style="color:var(--danger)" onclick="cancelChatAudioRecording()">✖</button>
+      <button type="button" class="rec-mini-btn" style="background:var(--accent);color:#fff" onclick="finishChatAudioRecording()">➤ Enviar</button>
+    </div>
+
+    <button id="btnChatMic" type="button" class="tool-btn" onclick="triggerChatMic()" title="Gravar áudio (até 20 min)">🎤</button>
+    <button id="btnChatSend" type="button" class="send-btn" onclick="handleSendOrAudioButton()">➤</button>
+  </div>
+
+  <input type="file" id="inputPhotoVid" accept="image/*,video/*" style="display:none" onchange="handleMediaSelected(this)">
+  <input type="file" id="inputAnyFile" style="display:none" onchange="handleLargeFileSelected(this)">
+  <input type="file" id="inputAudioCapture" accept="audio/*" capture style="display:none" onchange="handleCapturedAudioFile(this)">
+</div>
+
+<!-- 4. TELA DE CONFIGURAÇÕES -->
+<div id="screenSettings" class="screen">
+  <div class="sub-header">
+    <button class="back-btn" onclick="showScreen('screenHome')">←</button>
+    <span>Configurações</span>
+  </div>
+  <div class="scroll-body">
+    <!-- Perfil & Convite -->
+    <div class="card-section">
+      <div class="section-title">Perfil e Convite P2P</div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4 id="setProfileName">Usuário</h4>
+          <p id="setProfileHandle">@arroba</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('avatarFile').click()">Trocar Foto</button>
+        <input type="file" id="avatarFile" accept="image/*" style="display:none" onchange="changeAvatar(this)">
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Gmail da Conta</h4>
+          <p id="setProfileGmail">Não cadastrado</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="openGmailModal()">Editar Gmail</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Link de Convite Automático</h4>
+          <p id="inviteLinkPreview">?add=@arroba</p>
+        </div>
+        <button class="btn btn-primary btn-sm" style="width:auto" onclick="copyInviteLink()">Copiar Link</button>
+      </div>
+    </div>
+
+    <!-- Aparência & Temas -->
+    <div class="card-section">
+      <div class="section-title">Aparência e Fundo</div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Tema do EcoZap</h4>
+          <p>Alternar entre Padrão Claro/Original e Tema Preto Total</p>
+        </div>
+        <select id="themeSelect" class="input-ctrl" style="width:auto;margin:0" onchange="changeTheme(this.value)">
+          <option value="light">Padrão (Claro / Original)</option>
+          <option value="dark">Tema Preto / Escuro</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Fundo dos Chats</h4>
+          <p>Escolha uma imagem da galeria ou restaure o padrão</p>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('bgFile').click()">Galeria</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetChatBg()">Padrão</button>
+        </div>
+        <input type="file" id="bgFile" accept="image/*" style="display:none" onchange="changeChatBg(this)">
+      </div>
+    </div>
+
+    <!-- Criar Figurinhas e GIFs (com Áudio) -->
+    <div class="card-section">
+      <div class="section-title">Criar Figurinhas e GIFs</div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">
+        Crie figurinhas ou GIFs personalizados e adicione áudio gravado ou arquivo de som.
+      </p>
+      <label class="field-label">Tipo de Criação</label>
+      <select id="creatorType" class="input-ctrl">
+        <option value="sticker">Figurinha</option>
+        <option value="gif">GIF Animado</option>
+      </select>
+
+      <label class="field-label">Imagem ou GIF da Galeria</label>
+      <input type="file" id="creatorImgInput" accept="image/*" class="input-ctrl">
+
+      <label class="field-label">Áudio Opcional (Gravar ou Escolher Arquivo)</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button id="btnRecordStickerAudio" type="button" class="btn btn-secondary btn-sm" onclick="toggleRecordCreatorAudio()">🎙️ Gravar Áudio</button>
+        <input type="file" id="creatorAudioFile" accept="audio/*" style="font-size:12px;flex:1">
+      </div>
+      <div id="creatorAudioStatus" style="font-size:12px;color:var(--accent);margin-bottom:10px"></div>
+
+      <button class="btn btn-primary" onclick="saveCreatedStickerOrGif()">Salvar na Coleção</button>
+    </div>
+
+    <!-- Privacidade -->
+    <div class="card-section">
+      <div class="section-title">Privacidade</div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Modo Fantasma</h4>
+          <p>Oculta "visto/lido" e "digitando..." para os outros</p>
+        </div>
+        <input type="checkbox" id="ghostModeCheck" style="width:20px;height:20px;accent-color:var(--accent)" onchange="toggleGhostMode(this.checked)">
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Mensagens Autodestrutivas</h4>
+          <p>Apaga mensagens automaticamente após o tempo escolhido</p>
+        </div>
+        <select id="disappearSelect" class="input-ctrl" style="width:auto;margin:0" onchange="changeDisappearTime(this.value)">
+          <option value="0">Desativado</option>
+          <option value="86400000">1 dia</option>
+          <option value="604800000">1 semana</option>
+          <option value="2592000000">1 mês (30 dias)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Contatos Bloqueados -->
+    <div class="card-section">
+      <div class="section-title">Contatos Bloqueados</div>
+      <div id="blockedListContainer"></div>
+    </div>
+
+    <!-- Armazenamento e Desempenho -->
+    <div class="card-section">
+      <div class="section-title">Armazenamento e Desempenho</div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Contador de Uso Local</h4>
+          <p id="storageUsageText">Calculando...</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="updateStorageCounter()">Atualizar</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Qualidade de Fotos e Vídeos</h4>
+          <p>Controla a compressão antes do envio P2P</p>
+        </div>
+        <select id="mediaQualitySelect" class="input-ctrl" style="width:auto;margin:0" onchange="changeMediaQuality(this.value)">
+          <option value="light">Modo Leve (Economia)</option>
+          <option value="normal">Qualidade Normal</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Limpar Apenas Mídias Antigas / Cache</h4>
+          <p>Apaga fotos, vídeos e mídias antigas mantendo textos</p>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearOldMediaCache()">Limpar Mídias</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GENÉRICO -->
+<div id="genericModal" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div id="genericModalBox" class="modal-box"></div>
+</div>
+
+<!-- OVERLAY DE CHAMADA (ÁUDIO / VÍDEO) -->
+<div id="callOverlay" class="call-overlay">
+  <div style="text-align:center">
+    <div id="callPeerName" style="font-size:20px;font-weight:700">Contato</div>
+    <div id="callStatusText" style="font-size:13px;color:#8696A0;margin-top:4px">Chamando...</div>
+  </div>
+
+  <div class="call-stage">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <video id="localVideo" autoplay playsinline muted></video>
+    <div id="callAvatarFallback" class="call-avatar-fallback"></div>
+  </div>
+
+  <div id="incomingCallBtns" class="call-controls" style="display:none">
+    <button class="call-ctrl-btn active" onclick="acceptIncomingCall()">✅ Aceitar</button>
+    <button class="call-ctrl-btn end" onclick="rejectIncomingCall()">❌ Recusar</button>
+  </div>
+
+  <div id="activeCallBtns" class="call-controls">
+    <button id="btnMuteMic" class="call-ctrl-btn" onclick="toggleMic()">🎤 Mutar</button>
+    <button id="btnSpeaker" class="call-ctrl-btn" onclick="toggleSpeakerBoost()">🔊 Viva-Voz</button>
+    <button id="btnToggleCam" class="call-ctrl-btn" onclick="toggleCamera()">📷 Câmera</button>
+    <button class="call-ctrl-btn end" onclick="endCall()">📵 Encerrar</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   ESTADO GLOBAL E PERSISTÊNCIA (localStorage + IndexedDB)
+========================================================= */
+const STORAGE_KEY = 'ecozap_state_v1';
+const SESSION_INVITE_KEY = 'ecozap_pending_invite';
+const DB_NAME = 'ecozap_files_db';
+const DEFAULT_STICKERS = [
+  { id: 'st_1', kind: 'sticker', emoji: '😂' },
+  { id: 'st_2', kind: 'sticker', emoji: '🔥' },
+  { id: 'st_3', kind: 'sticker', emoji: '❤️' },
+  { id: 'st_4', kind: 'sticker', emoji: '👍' },
+  { id: 'st_5', kind: 'sticker', emoji: '😎' },
+  { id: 'st_6', kind: 'sticker', emoji: '😭' },
+  { id: 'st_7', kind: 'sticker', emoji: '🎉' },
+  { id: 'st_8', kind: 'sticker', emoji: '💀' }
+];
+
+let state = {
+  user: null,
+  settings: {
+    theme: 'light',
+    chatBg: '',
+    ghostMode: false,
+    disappearMs: 0,
+    mediaQuality: 'light'
+  },
+  contacts: {},
+  groups: {},
+  messages: {},
+  unread: {},
+  customStickers: []
+};
+
+let authMode = 'login';
+let idb = null;
+let peer = null;
+let connections = {};
+let heartbeatTimer = null;
+let activeChatId = null;
+let activeDrawerTab = 'stickers';
+let pendingAddHandle = null;
+
+// Player único de áudio de chat / figurinha (clique único pausa/retoma)
+let activeAudioEl = null;
+let activeAudioKey = null;
+
+// Gravador de áudio do chat (até 20 minutos com pausar/retomar)
+const MAX_CHAT_AUDIO_SECONDS = 20 * 60;
+let chatAudioRecorder = null;
+let chatAudioChunks = [];
+let chatAudioStream = null;
+let chatAudioSeconds = 0;
+let chatAudioTimer = null;
+let chatAudioPaused = false;
+let chatAudioCancelFlag = false;
+let lastMicTouchTs = 0;
+
+// Chamada WebRTC
+let currentMediaCall = null;
+let localStream = null;
+let isVideoCall = false;
+let micMuted = false;
+let camEnabled = false;
+let remoteCamEnabled = false;
+let speakerBoosted = false;
+let audioCtx = null;
+let gainNode = null;
+let incomingOfferMeta = null;
+
+// Gravação de áudio para figurinha/GIF
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordedAudioDataUrl = '';
+
+// Controle de envio/recebimento de arquivos grandes (até 1 GB)
+const incomingFileBuffers = {};
+
+function initIDB() {
+  return new Promise((resolve) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('files')) {
+        db.createObjectStore('files', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => {
+      idb = e.target.result;
+      resolve();
+    };
+    req.onerror = () => resolve();
+  });
+}
+
+function saveFileBlobIDB(id, blob, name, type) {
+  return new Promise((resolve) => {
+    if (!idb) return resolve(false);
+    const tx = idb.transaction('files', 'readwrite');
+    tx.objectStore('files').put({ id, blob, name, type });
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => resolve(false);
+  });
+}
+
+function getFileBlobIDB(id) {
+  return new Promise((resolve) => {
+    if (!idb) return resolve(null);
+    const tx = idb.transaction('files', 'readonly');
+    const req = tx.objectStore('files').get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+function clearAllIDBFiles() {
+  return new Promise((resolve) => {
+    if (!idb) return resolve();
+    const tx = idb.transaction('files', 'readwrite');
+    tx.objectStore('files').clear();
+    tx.oncomplete = () => resolve();
+  });
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('Armazenamento cheio! Limpe mídias antigas nas Configurações.');
+  }
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      state = {
+        ...state,
+        ...parsed,
+        settings: { ...state.settings, ...(parsed.settings || {}) }
+      };
+    } catch (e) {}
+  }
+  Object.keys(state.contacts || {}).forEach(h => {
+    state.contacts[h].online = false;
+    state.contacts[h].typing = false;
+  });
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function normalizeHandle(h) {
+  let clean = (h || '').trim().toLowerCase().replace(/[^a-z0-9_@]/g, '');
+  if (!clean) return '';
+  if (!clean.startsWith('@')) clean = '@' + clean;
+  return clean;
+}
+
+function isValidGmail(email) {
+  const clean = (email || '').trim().toLowerCase();
+  return /^[a-z0-9._%+-]+@gmail\.com$/.test(clean);
+}
+
+function handleToPeerId(handle) {
+  return 'ecozap_' + handle.replace('@', '');
+}
+
+function isAndroidApk() {
+  return /wv|Android.*Version\/[\d.]+/i.test(navigator.userAgent) || window.location.protocol === 'file:';
+}
+
+function triggerApkNotification(title, body) {
+  if (!isAndroidApk()) return;
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    try {
+      new Notification(title, { body, silent: false });
+    } catch (e) {}
+  }
+}
+
+/* =========================================================
+   1. ENTRAR, CRIAR CONTA, GMAIL PÓS-LOGIN E TERMOS DE USO
+========================================================= */
+function switchAuthMode(mode) {
+  authMode = mode;
+  const isRegister = mode === 'register';
+  document.getElementById('tabAuthLogin').classList.toggle('active', !isRegister);
+  document.getElementById('tabAuthRegister').classList.toggle('active', isRegister);
+  document.getElementById('registerNameGroup').style.display = isRegister ? 'block' : 'none';
+  document.getElementById('registerGmailGroup').style.display = isRegister ? 'block' : 'none';
+  document.getElementById('btnAuthSubmit').textContent = isRegister ? 'Criar Conta' : 'Entrar';
+}
+
+function handleAuthSubmit() {
+  const handle = normalizeHandle(document.getElementById('authHandle').value);
+  const pass = document.getElementById('authPass').value.trim();
+
+  if (handle.length < 2 || !pass) {
+    showToast('Preencha seu @ e a senha.');
+    return;
+  }
+
+  if (authMode === 'login') {
+    if (!state.user || state.user.handle !== handle) {
+      showToast('Conta não encontrada neste aparelho. Use "Criar Conta" ou confira seu @.');
+      return;
+    }
+    if (state.user.pass !== pass) {
+      showToast('Senha incorreta para este @.');
+      return;
+    }
+    saveState();
+    enterApp(true);
+    return;
+  }
+
+  const name = document.getElementById('authName').value.trim();
+  const gmail = document.getElementById('authGmail').value.trim().toLowerCase();
+
+  if (!name) {
+    showToast('Digite seu nome para criar a conta.');
+    return;
+  }
+  if (!isValidGmail(gmail)) {
+    showToast('Para criar conta é obrigatório informar um endereço @gmail.com válido.');
+    return;
+  }
+
+  state.user = {
+    name,
+    handle,
+    pass,
+    gmail,
+    avatar: state.user?.handle === handle ? (state.user.avatar || '') : '',
+    termsAccepted: false
+  };
+  saveState();
+  showScreen('screenTerms');
+}
+
+function confirmTerms() {
+  if (!document.getElementById('acceptTermsCheck').checked) {
+    showToast('Marque a caixa para aceitar os Termos de Uso.');
+    return;
+  }
+  state.user.termsAccepted = true;
+  saveState();
+  enterApp(false);
+}
+
+function checkGmailAfterLogin() {
+  if (!state.user) return;
+  const currentGmail = (state.user.gmail || '').trim();
+  if (!currentGmail) {
+    openGmailModal(true);
+  }
+}
+
+function openGmailModal(isPostLoginPrompt = false) {
+  const existing = state.user?.gmail || '';
+  const box = document.getElementById('genericModalBox');
+  box.innerHTML = `
+    <div class="modal-title">${existing ? 'Atualizar Gmail' : 'Adicionar Gmail à Conta'}</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">
+      ${isPostLoginPrompt
+        ? 'Identificamos que sua conta ainda não tem Gmail salvo. Digite e confirme seu endereço @gmail.com:'
+        : 'Digite e confirme o endereço @gmail.com da sua conta:'}
+    </p>
+    <label class="field-label">Endereço Gmail</label>
+    <input id="modalGmailInput" class="input-ctrl" type="email" placeholder="exemplo@gmail.com" value="${escapeHtml(existing)}">
+    <label class="field-label">Confirmar Gmail</label>
+    <input id="modalGmailConfirm" class="input-ctrl" type="email" placeholder="Digite novamente o @gmail.com" value="${escapeHtml(existing)}">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Agora não</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmGmailModal()">Confirmar</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmGmailModal() {
+  const g1 = (document.getElementById('modalGmailInput').value || '').trim().toLowerCase();
+  const g2 = (document.getElementById('modalGmailConfirm').value || '').trim().toLowerCase();
+
+  if (!isValidGmail(g1)) {
+    showToast('Digite um endereço @gmail.com válido.');
+    return;
+  }
+  if (g1 !== g2) {
+    showToast('Os dois campos de Gmail precisam ser iguais.');
+    return;
+  }
+
+  state.user.gmail = g1;
+  saveState();
+  closeModal();
+  const gmailLabel = document.getElementById('setProfileGmail');
+  if (gmailLabel) gmailLabel.textContent = g1;
+  showToast('Gmail confirmado e salvo na conta!');
+}
+
+function enterApp(shouldCheckGmail = false) {
+  applyThemeAndBg();
+  updateFabAvatar();
+  showScreen('screenHome');
+  initPeer();
+  purgeExpiredMessages();
+  setInterval(purgeExpiredMessages, 30000);
+
+  if (!pendingAddHandle) {
+    const savedInvite = sessionStorage.getItem(SESSION_INVITE_KEY);
+    if (savedInvite) pendingAddHandle = normalizeHandle(savedInvite);
+  }
+
+  if (pendingAddHandle && pendingAddHandle !== state.user.handle) {
+    addOrConnectContact(pendingAddHandle);
+    pendingAddHandle = null;
+    sessionStorage.removeItem(SESSION_INVITE_KEY);
+  }
+
+  renderChatList();
+
+  if (shouldCheckGmail) {
+    checkGmailAfterLogin();
+  }
+}
+
+/* =========================================================
+   2. CONEXÃO P2P (PeerJS), HEARTBEAT E CONVITES
+========================================================= */
+function initPeer() {
+  if (!state.user || peer) return;
+  const myPeerId = handleToPeerId(state.user.handle);
+  peer = new Peer(myPeerId, { debug: 0 });
+
+  peer.on('open', () => {
+    document.getElementById('connDot').classList.add('online');
+    Object.keys(state.contacts).forEach(h => {
+      if (!state.contacts[h].blocked) connectToPeer(h);
+    });
+    startHeartbeat();
+  });
+
+  peer.on('disconnected', () => {
+    document.getElementById('connDot').classList.remove('online');
+    try { peer.reconnect(); } catch (e) {}
+  });
+
+  peer.on('error', () => {});
+
+  peer.on('connection', (conn) => {
+    setupDataConnection(conn);
+  });
+
+  peer.on('call', (mediaCall) => {
+    const callerHandle = '@' + mediaCall.peer.replace(/^ecozap_/, '');
+    if (state.contacts[callerHandle]?.blocked) {
+      mediaCall.close();
+      return;
+    }
+    currentMediaCall = mediaCall;
+    incomingOfferMeta = mediaCall.metadata || { isVideo: false, name: callerHandle };
+    openIncomingCallUI(callerHandle, incomingOfferMeta);
+  });
+}
+
+function startHeartbeat() {
+  clearInterval(heartbeatTimer);
+  heartbeatTimer = setInterval(() => {
+    if (!peer || !peer.open) return;
+    Object.keys(state.contacts).forEach(h => {
+      if (state.contacts[h]?.blocked) return;
+      const conn = connections[h];
+      if (conn && conn.open) {
+        try { conn.send({ type: 'PING' }); } catch (e) {}
+      } else {
+        if (state.contacts[h]?.online) {
+          state.contacts[h].online = false;
+          renderChatList();
+          if (activeChatId === h) updateChatHeader();
+        }
+        connectToPeer(h);
+      }
+    });
+  }, 15000);
+}
+
+function connectToPeer(handle) {
+  if (!peer || !peer.open || handle === state.user.handle) return;
+  if (state.contacts[handle]?.blocked) return;
+  if (connections[handle] && connections[handle].open) return;
+
+  const conn = peer.connect(handleToPeerId(handle), { reliable: true });
+  setupDataConnection(conn, handle);
+}
+
+function setupDataConnection(conn, knownHandle = '') {
+  const remoteHandle = knownHandle || ('@' + conn.peer.replace(/^ecozap_/, ''));
+
+  conn.on('open', () => {
+    connections[remoteHandle] = conn;
+    if (!state.contacts[remoteHandle]) {
+      state.contacts[remoteHandle] = {
+        handle: remoteHandle,
+        name: remoteHandle,
+        avatar: '',
+        blocked: false,
+        online: true
+      };
+    } else {
+      state.contacts[remoteHandle].online = true;
+    }
+    saveState();
+    renderChatList();
+    if (activeChatId === remoteHandle) updateChatHeader();
+
+    sendP2P(remoteHandle, {
+      type: 'PROFILE_SYNC',
+      user: {
+        handle: state.user.handle,
+        name: state.user.name,
+        avatar: state.user.avatar
+      }
+    });
+  });
+
+  conn.on('data', (packet) => {
+    handleIncomingPacket(remoteHandle, packet);
+  });
+
+  conn.on('close', () => {
+    if (state.contacts[remoteHandle]) {
+      state.contacts[remoteHandle].online = false;
+      state.contacts[remoteHandle].typing = false;
+      renderChatList();
+      if (activeChatId === remoteHandle) updateChatHeader();
+    }
+  });
+}
+
+function sendP2P(targetHandle, packet) {
+  if (state.contacts[targetHandle]?.blocked) return false;
+  const conn = connections[targetHandle];
+  if (conn && conn.open) {
+    conn.send(packet);
+    return true;
+  } else {
+    connectToPeer(targetHandle);
+    return false;
+  }
+}
+
+function broadcastGroupPacket(groupId, packet, excludeHandle = null) {
+  const grp = state.groups[groupId];
+  if (!grp) return;
+  grp.members.forEach(mHandle => {
+    if (mHandle !== state.user.handle && mHandle !== excludeHandle) {
+      sendP2P(mHandle, packet);
+    }
+  });
+}
+
+function handleIncomingPacket(fromHandle, pkt) {
+  if (!pkt || !pkt.type) return;
+  if (state.contacts[fromHandle]?.blocked) return;
+
+  if (pkt.type === 'PING') {
+    if (state.contacts[fromHandle] && !state.contacts[fromHandle].online) {
+      state.contacts[fromHandle].online = true;
+      renderChatList();
+      if (activeChatId === fromHandle) updateChatHeader();
+    }
+    sendP2P(fromHandle, { type: 'PONG' });
+    return;
+  }
+
+  if (pkt.type === 'PONG') {
+    if (state.contacts[fromHandle] && !state.contacts[fromHandle].online) {
+      state.contacts[fromHandle].online = true;
+      renderChatList();
+      if (activeChatId === fromHandle) updateChatHeader();
+    }
+    return;
+  }
+
+  if (pkt.type === 'PROFILE_SYNC') {
+    if (!state.contacts[fromHandle]) {
+      state.contacts[fromHandle] = { handle: fromHandle, name: pkt.user.name, avatar: pkt.user.avatar || '', blocked: false, online: true };
+    } else {
+      state.contacts[fromHandle].name = pkt.user.name || state.contacts[fromHandle].name;
+      if (pkt.user.avatar !== undefined) state.contacts[fromHandle].avatar = pkt.user.avatar;
+      state.contacts[fromHandle].online = true;
+    }
+    saveState();
+    renderChatList();
+    if (activeChatId === fromHandle) updateChatHeader();
+    return;
+  }
+
+  if (pkt.type === 'TYPING') {
+    if (state.contacts[fromHandle]) {
+      state.contacts[fromHandle].typing = pkt.isTyping;
+      if (activeChatId === fromHandle) updateChatHeader();
+    }
+    return;
+  }
+
+  if (pkt.type === 'CHAT_MSG') {
+    const msg = pkt.msg;
+    const chatId = msg.isGroup ? msg.chatId : fromHandle;
+
+    if (msg.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+      if (!canUserWriteInGroup(state.groups[chatId], fromHandle)) return;
+      broadcastGroupPacket(chatId, pkt, fromHandle);
+    }
+
+    appendMessageLocal(chatId, { ...msg, chatId, timestamp: msg.timestamp || Date.now() });
+
+    if (activeChatId !== chatId) {
+      state.unread[chatId] = (state.unread[chatId] || 0) + 1;
+      const senderLabel = msg.senderName || fromHandle;
+      triggerApkNotification('EcoZap • ' + senderLabel, formatMsgPreview(msg) || 'Nova mensagem');
+    } else if (!state.settings.ghostMode && !msg.isGroup) {
+      sendP2P(fromHandle, { type: 'READ_ACK', chatId: state.user.handle });
+    }
+    saveState();
+    renderChatList();
+    if (activeChatId === chatId) renderMessages();
+    return;
+  }
+
+  if (pkt.type === 'READ_ACK') {
+    const list = state.messages[fromHandle] || [];
+    list.forEach(m => { if (m.sender === state.user.handle) m.read = true; });
+    saveState();
+    if (activeChatId === fromHandle) renderMessages();
+    return;
+  }
+
+  if (pkt.type === 'EDIT_MSG') {
+    const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
+    if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+      broadcastGroupPacket(chatId, pkt, fromHandle);
+    }
+    const list = state.messages[chatId] || [];
+    const target = list.find(m => m.id === pkt.msgId && m.sender === fromHandle);
+    if (target) {
+      target.text = pkt.newText;
+      target.edited = true;
+      saveState();
+      if (activeChatId === chatId) renderMessages();
+      renderChatList();
+    }
+    return;
+  }
+
+  if (pkt.type === 'DELETE_ALL') {
+    const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
+    const grp = pkt.isGroup ? state.groups[chatId] : null;
+    if (grp && grp.owner === state.user.handle) {
+      broadcastGroupPacket(chatId, pkt, fromHandle);
+    }
+    const list = state.messages[chatId] || [];
+    const idx = list.findIndex(m => m.id === pkt.msgId);
+    if (idx !== -1) {
+      const target = list[idx];
+      const allowed = target.sender === fromHandle ||
+        (grp && (grp.owner === fromHandle || (grp.mods || []).includes(fromHandle)));
+      if (allowed) {
+        list.splice(idx, 1);
+        saveState();
+        if (activeChatId === chatId) renderMessages();
+        renderChatList();
+      }
+    }
+    return;
+  }
+
+  if (pkt.type === 'GROUP_SYNC') {
+    const grp = pkt.group;
+    if (grp && grp.members.includes(state.user.handle)) {
+      state.groups[grp.id] = grp;
+      saveState();
+      renderChatList();
+      if (activeChatId === grp.id) {
+        updateChatHeader();
+        applyGroupWritePermissions();
+      }
+    }
+    return;
+  }
+
+  if (pkt.type === 'CALL_CAM_STATE') {
+    remoteCamEnabled = !!pkt.camEnabled;
+    updateCallStageUI();
+    return;
+  }
+
+  if (pkt.type === 'CALL_END') {
+    cleanupCallUI();
+    showToast('Chamada encerrada.');
+    return;
+  }
+
+  if (pkt.type === 'FILE_START') {
+    const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
+    if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+      broadcastGroupPacket(chatId, pkt, fromHandle);
+    }
+    const msgId = pkt.msgId;
+    incomingFileBuffers[pkt.transferId] = {
+      chunks: [],
+      receivedBytes: 0,
+      meta: pkt.meta,
+      chatId,
+      msgId
+    };
+    appendMessageLocal(chatId, {
+      id: msgId,
+      chatId,
+      isGroup: !!pkt.isGroup,
+      sender: fromHandle,
+      senderName: pkt.senderName || fromHandle,
+      type: 'file',
+      fileMeta: { ...pkt.meta, progress: 0, ready: false, fileId: pkt.transferId },
+      timestamp: Date.now()
+    });
+    if (activeChatId !== chatId) state.unread[chatId] = (state.unread[chatId] || 0) + 1;
+    saveState();
+    renderChatList();
+    if (activeChatId === chatId) renderMessages();
+    return;
+  }
+
+  if (pkt.type === 'FILE_CHUNK') {
+    const buf = incomingFileBuffers[pkt.transferId];
+    if (!buf) return;
+    if (pkt.isGroup && state.groups[buf.chatId]?.owner === state.user.handle) {
+      broadcastGroupPacket(buf.chatId, pkt, fromHandle);
+    }
+    buf.chunks.push(pkt.chunk);
+    buf.receivedBytes += pkt.chunk.byteLength || pkt.chunk.length || 0;
+    const pct = Math.min(99, Math.floor((buf.receivedBytes / buf.meta.size) * 100));
+    updateFileMsgProgress(buf.chatId, buf.msgId, pct, false);
+    return;
+  }
+
+  if (pkt.type === 'FILE_END') {
+    const buf = incomingFileBuffers[pkt.transferId];
+    if (!buf) return;
+    if (pkt.isGroup && state.groups[buf.chatId]?.owner === state.user.handle) {
+      broadcastGroupPacket(buf.chatId, pkt, fromHandle);
+    }
+    const fullBlob = new Blob(buf.chunks, { type: buf.meta.mime || 'application/octet-stream' });
+    saveFileBlobIDB(pkt.transferId, fullBlob, buf.meta.name, buf.meta.mime).then(() => {
+      updateFileMsgProgress(buf.chatId, buf.msgId, 100, true);
+      delete incomingFileBuffers[pkt.transferId];
+      saveState();
+      if (activeChatId === buf.chatId) renderMessages();
+    });
+  }
+}
+
+/* =========================================================
+   3. CONTATOS, GRUPOS E CARGOS
+========================================================= */
+function addOrConnectContact(rawHandle) {
+  const h = normalizeHandle(rawHandle);
+  if (!h || h === state.user.handle) {
+    showToast('Arroba inválido.');
+    return;
+  }
+  if (!state.contacts[h]) {
+    state.contacts[h] = {
+      handle: h,
+      name: h,
+      avatar: '',
+      blocked: false,
+      online: false
+    };
+  } else {
+    state.contacts[h].blocked = false;
+  }
+  saveState();
+  connectToPeer(h);
+  renderChatList();
+  showToast('Contato ' + h + ' adicionado!');
+}
+
+function openAddContactModal() {
+  const box = document.getElementById('genericModalBox');
+  box.innerHTML = `
+    <div class="modal-title">Adicionar Contato</div>
+    <label class="field-label">Digite o @ do amigo ou cole o link</label>
+    <input id="modalAddInput" class="input-ctrl" placeholder="Ex: @maria">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmAddContactModal()">Conectar</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmAddContactModal() {
+  let val = document.getElementById('modalAddInput').value.trim();
+  if (val.includes('?add=')) {
+    val = decodeURIComponent(val.split('?add=')[1].split('&')[0]);
+  }
+  addOrConnectContact(val);
+  closeModal();
+}
+
+function openCreateGroupModal() {
+  const contactKeys = Object.keys(state.contacts).filter(h => !state.contacts[h].blocked);
+  const checksHtml = contactKeys.length
+    ? contactKeys.map(h => `
+        <label class="check-row" style="margin-bottom:8px">
+          <input type="checkbox" class="grp-member-chk" value="${h}">
+          <span>${escapeHtml(state.contacts[h].name)} (${h})</span>
+        </label>
+      `).join('')
+    : '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">Adicione contatos antes para incluir no grupo.</p>';
+
+  const box = document.getElementById('genericModalBox');
+  box.innerHTML = `
+    <div class="modal-title">Criar Novo Grupo</div>
+    <label class="field-label">Nome do Grupo</label>
+    <input id="grpNameInput" class="input-ctrl" placeholder="Ex: Galera do EcoZap">
+    <label class="field-label">Selecionar Membros</label>
+    <div style="max-height:170px;overflow-y:auto;margin-bottom:12px">${checksHtml}</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmCreateGroup()">Criar Grupo</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmCreateGroup() {
+  const name = document.getElementById('grpNameInput').value.trim();
+  if (!name) {
+    showToast('Digite um nome para o grupo.');
+    return;
+  }
+  const selected = Array.from(document.querySelectorAll('.grp-member-chk:checked')).map(c => c.value);
+  const members = Array.from(new Set([state.user.handle, ...selected]));
+  const id = 'grp_' + Date.now();
+
+  const grp = {
+    id,
+    name,
+    avatar: '',
+    owner: state.user.handle,
+    mods: [],
+    members,
+    allowMembersWrite: true,
+    restrictedMode: false,
+    allowedMembers: []
+  };
+
+  state.groups[id] = grp;
+  saveState();
+  broadcastGroupPacket(id, { type: 'GROUP_SYNC', group: grp });
+  closeModal();
+  renderChatList();
+  showToast('Grupo criado!');
+}
+
+function canUserWriteInGroup(grp, handle) {
+  if (!grp) return false;
+  if (grp.owner === handle) return true;
+  if ((grp.mods || []).includes(handle)) return true;
+  if (!grp.allowMembersWrite) return false;
+  if (grp.restrictedMode) {
+    return (grp.allowedMembers || []).includes(handle);
+  }
+  return true;
+}
+
+/* =========================================================
+   4. LISTA PRINCIPAL ROLÁVEL & CONTADOR 60+
+========================================================= */
+function renderChatList() {
+  const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const container = document.getElementById('chatList');
+  const items = [];
+
+  Object.values(state.contacts).forEach(c => {
+    if (c.blocked) return;
+    if (query && !c.name.toLowerCase().includes(query) && !c.handle.toLowerCase().includes(query)) return;
+    const msgs = state.messages[c.handle] || [];
+    const last = msgs[msgs.length - 1];
+    items.push({
+      id: c.handle,
+      isGroup: false,
+      name: c.name,
+      sub: c.handle,
+      avatar: c.avatar,
+      online: !!c.online,
+      lastTime: last ? last.timestamp : 0,
+      preview: formatMsgPreview(last),
+      unread: state.unread[c.handle] || 0
+    });
+  });
+
+  Object.values(state.groups).forEach(g => {
+    if (query && !g.name.toLowerCase().includes(query)) return;
+    const msgs = state.messages[g.id] || [];
+    const last = msgs[msgs.length - 1];
+    items.push({
+      id: g.id,
+      isGroup: true,
+      name: g.name,
+      sub: 'Grupo • ' + g.members.length + ' membros',
+      avatar: g.avatar,
+      online: false,
+      lastTime: last ? last.timestamp : 0,
+      preview: formatMsgPreview(last),
+      unread: state.unread[g.id] || 0
+    });
+  });
+
+  items.sort((a, b) => b.lastTime - a.lastTime);
+
+  if (!items.length) {
+    container.innerHTML = `<div style="padding:36px 20px;text-align:center;color:var(--text-secondary);font-size:14px">
+      Nenhuma conversa encontrada.<br>Toque em <strong>+ Contato</strong> ou compartilhe seu link nas Configurações.
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = items.map(item => {
+    const unreadText = item.unread > 60 ? '60+' : String(item.unread);
+    const badgeHtml = item.unread > 0 ? `<span class="unread-badge">${unreadText}</span>` : '';
+    const timeStr = item.lastTime ? formatTime(item.lastTime) : '';
+    const avatarHtml = item.avatar
+      ? `<img class="avatar" src="${item.avatar}">`
+      : `<div class="avatar">${escapeHtml((item.name || '?')[0].toUpperCase())}</div>`;
+
+    return `
+      <div class="chat-item" onclick="openChat('${item.id}')">
+        ${avatarHtml}
+        <div class="chat-info">
+          <div class="chat-name-row">
+            <span class="chat-name">${escapeHtml(item.name)}</span>
+            <span class="chat-time">${timeStr}</span>
+          </div>
+          <div class="chat-preview-row">
+            <span class="chat-preview">${escapeHtml(item.preview || item.sub)}</span>
+            ${badgeHtml}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function formatMsgPreview(msg) {
+  if (!msg) return '';
+  if (msg.type === 'text') return msg.text;
+  if (msg.type === 'image') return '📷 Foto';
+  if (msg.type === 'video') return '🎥 Vídeo';
+  if (msg.type === 'audio') return '🎤 Áudio';
+  if (msg.type === 'sticker') return '🏷️ Figurinha';
+  if (msg.type === 'gif') return '🎞️ GIF';
+  if (msg.type === 'file') return '📄 ' + (msg.fileMeta?.name || 'Arquivo');
+  return '';
+}
+
+/* =========================================================
+   5. TELA DE CHAT, ÁUDIO (20 MIN + PAUSA), MÍDIA E ARQUIVOS 1GB
+========================================================= */
+function openChat(chatId) {
+  activeChatId = chatId;
+  state.unread[chatId] = 0;
+  saveState();
+  renderChatList();
+
+  const isGroup = !!state.groups[chatId];
+  document.getElementById('btnAudioCall').style.display = isGroup ? 'none' : 'inline-block';
+  document.getElementById('btnVideoCall').style.display = isGroup ? 'none' : 'inline-block';
+  document.getElementById('chatDropdown').classList.remove('open');
+  document.getElementById('stickerDrawer').classList.remove('open');
+
+  updateChatHeader();
+  applyGroupWritePermissions();
+  renderMessages();
+  showScreen('screenChat');
+
+  if (!isGroup && !state.settings.ghostMode) {
+    sendP2P(chatId, { type: 'READ_ACK', chatId: state.user.handle });
+  }
+}
+
+function closeChat() {
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    cancelChatAudioRecording();
+  }
+  stopActiveAudio();
+  activeChatId = null;
+  document.getElementById('stickerDrawer').classList.remove('open');
+  showScreen('screenHome');
+  renderChatList();
+}
+
+function updateChatHeader() {
+  if (!activeChatId) return;
+  const isGroup = !!state.groups[activeChatId];
+  const avEl = document.getElementById('chatHeadAvatar');
+  const titleEl = document.getElementById('chatHeadTitle');
+  const subEl = document.getElementById('chatHeadSub');
+
+  if (isGroup) {
+    const grp = state.groups[activeChatId];
+    titleEl.textContent = grp.name;
+    subEl.textContent = `${grp.members.length} membros • Toque para gerenciar`;
+    avEl.innerHTML = grp.avatar
+      ? `<img src="${grp.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
+      : escapeHtml(grp.name[0].toUpperCase());
+  } else {
+    const c = state.contacts[activeChatId] || { name: activeChatId, handle: activeChatId, online: false };
+    titleEl.textContent = c.name;
+    subEl.textContent = c.typing ? 'digitando...' : (c.online ? 'online' : 'offline • ' + c.handle);
+    avEl.innerHTML = c.avatar
+      ? `<img src="${c.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
+      : escapeHtml(c.name[0].toUpperCase());
+  }
+}
+
+function applyGroupWritePermissions() {
+  const isGroup = !!state.groups[activeChatId];
+  const footer = document.getElementById('chatFooter');
+  const banner = document.getElementById('chatLockedBanner');
+
+  if (!isGroup) {
+    footer.style.display = 'flex';
+    banner.style.display = 'none';
+    return;
+  }
+  const grp = state.groups[activeChatId];
+  if (canUserWriteInGroup(grp, state.user.handle)) {
+    footer.style.display = 'flex';
+    banner.style.display = 'none';
+  } else {
+    footer.style.display = 'none';
+    banner.style.display = 'block';
+    banner.textContent = grp.restrictedMode
+      ? 'Este chat está privado apenas para membros autorizados pelo Dono.'
+      : 'Apenas o Dono e Moderadores podem enviar mensagens neste grupo.';
+  }
+}
+
+function toggleChatDropdown() {
+  const menu = document.getElementById('chatDropdown');
+  if (menu.classList.contains('open')) {
+    menu.classList.remove('open');
+    return;
+  }
+  const isGroup = !!state.groups[activeChatId];
+  if (isGroup) {
+    menu.innerHTML = `<div class="dropdown-item" onclick="openChatDetails()">Configurações do Grupo</div>`;
+  } else {
+    menu.innerHTML = `<div class="dropdown-item" style="color:var(--danger)" onclick="blockCurrentContact()">Bloquear Contato</div>`;
+  }
+  menu.classList.add('open');
+}
+
+function blockCurrentContact() {
+  document.getElementById('chatDropdown').classList.remove('open');
+  const c = state.contacts[activeChatId];
+  if (!c) return;
+  c.blocked = true;
+  c.online = false;
+  if (connections[activeChatId]) {
+    try { connections[activeChatId].close(); } catch (e) {}
+  }
+  saveState();
+  showToast(c.name + ' foi bloqueado.');
+  closeChat();
+}
+
+function openChatDetails() {
+  if (!state.groups[activeChatId]) return;
+  const grp = state.groups[activeChatId];
+  const isOwner = grp.owner === state.user.handle;
+
+  let controlsHtml = '';
+  if (isOwner) {
+    controlsHtml = `
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Membros podem escrever</h4>
+          <p>Permite envio de mensagens por membros comuns</p>
+        </div>
+        <input type="checkbox" ${grp.allowMembersWrite ? 'checked' : ''} onchange="toggleGroupSetting('allowMembersWrite', this.checked)">
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Privar Chat (Modo Restrito)</h4>
+          <p>Apenas Dono, Mods e autorizados falam no chat</p>
+        </div>
+        <input type="checkbox" ${grp.restrictedMode ? 'checked' : ''} onchange="toggleGroupSetting('restrictedMode', this.checked)">
+      </div>
+    `;
+  }
+
+  const membersHtml = grp.members.map(m => {
+    const role = m === grp.owner ? 'Dono' : ((grp.mods || []).includes(m) ? 'Mod' : 'Membro');
+    const isAllowed = (grp.allowedMembers || []).includes(m);
+    let ownerBtns = '';
+    if (isOwner && m !== grp.owner) {
+      ownerBtns = `
+        <div style="display:flex;gap:4px;margin-top:4px">
+          <button class="btn btn-secondary btn-sm" onclick="toggleGroupMod('${m}')">${role === 'Mod' ? 'Remover Mod' : 'Tornar Mod'}</button>
+          ${grp.restrictedMode && role === 'Membro' ? `<button class="btn btn-secondary btn-sm" onclick="toggleGroupAllowed('${m}')">${isAllowed ? '✅ Autorizado' : 'Autorizar'}</button>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div style="padding:8px 0;border-bottom:1px solid var(--border-color)">
+        <div style="font-size:14px;font-weight:600">${escapeHtml(m)} <span style="color:var(--accent);font-size:12px">[${role}]</span></div>
+        ${ownerBtns}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">${escapeHtml(grp.name)}</div>
+    ${controlsHtml}
+    <div class="section-title" style="margin-top:12px">Membros e Cargos</div>
+    <div>${membersHtml}</div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="closeModal()">Fechar</button>
+  `;
+  openModal();
+}
+
+function toggleGroupSetting(key, val) {
+  const grp = state.groups[activeChatId];
+  if (!grp || grp.owner !== state.user.handle) return;
+  grp[key] = val;
+  saveState();
+  applyGroupWritePermissions();
+  broadcastGroupPacket(grp.id, { type: 'GROUP_SYNC', group: grp });
+}
+
+function toggleGroupMod(memberHandle) {
+  const grp = state.groups[activeChatId];
+  if (!grp || grp.owner !== state.user.handle) return;
+  grp.mods = grp.mods || [];
+  const idx = grp.mods.indexOf(memberHandle);
+  if (idx === -1) grp.mods.push(memberHandle);
+  else grp.mods.splice(idx, 1);
+  saveState();
+  broadcastGroupPacket(grp.id, { type: 'GROUP_SYNC', group: grp });
+  openChatDetails();
+}
+
+function toggleGroupAllowed(memberHandle) {
+  const grp = state.groups[activeChatId];
+  if (!grp || grp.owner !== state.user.handle) return;
+  grp.allowedMembers = grp.allowedMembers || [];
+  const idx = grp.allowedMembers.indexOf(memberHandle);
+  if (idx === -1) grp.allowedMembers.push(memberHandle);
+  else grp.allowedMembers.splice(idx, 1);
+  saveState();
+  broadcastGroupPacket(grp.id, { type: 'GROUP_SYNC', group: grp });
+  openChatDetails();
+}
+
+let typingTimeout = null;
+function handleTyping() {
+  if (!activeChatId || state.groups[activeChatId] || state.settings.ghostMode) return;
+  sendP2P(activeChatId, { type: 'TYPING', isTyping: true });
+  clearTimeout(typingTimeout);
+  typingTimeout = setTimeout(() => {
+    if (activeChatId) sendP2P(activeChatId, { type: 'TYPING', isTyping: false });
+  }, 1500);
+}
+
+function appendMessageLocal(chatId, msg) {
+  state.messages[chatId] = state.messages[chatId] || [];
+  state.messages[chatId].push(msg);
+  state.messages[chatId].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+}
+
+function dispatchChatMessage(msg) {
+  const isGroup = !!state.groups[activeChatId];
+  msg.isGroup = isGroup;
+  msg.chatId = activeChatId;
+  msg.sender = state.user.handle;
+  msg.senderName = state.user.name;
+  msg.timestamp = Date.now();
+
+  appendMessageLocal(activeChatId, msg);
+  saveState();
+  renderMessages();
+  renderChatList();
+
+  if (isGroup) {
+    broadcastGroupPacket(activeChatId, { type: 'CHAT_MSG', msg });
+  } else {
+    sendP2P(activeChatId, { type: 'CHAT_MSG', msg });
+  }
+}
+
+function handleSendOrAudioButton() {
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    finishChatAudioRecording();
+    return;
+  }
+  sendTextMessage();
+}
+
+function sendTextMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text || !activeChatId) return;
+  input.value = '';
+  dispatchChatMessage({
+    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    type: 'text',
+    text
+  });
+}
+
+/* Gravação de Áudio no Chat (até 20 minutos com pausar/retomar) */
+function triggerChatMic() {
+  const now = Date.now();
+  if (now - lastMicTouchTs < 300) return;
+  lastMicTouchTs = now;
+
+  if (!activeChatId) {
+    showToast('Abra uma conversa para gravar áudio.');
+    return;
+  }
+
+  if (chatAudioRecorder && chatAudioRecorder.state === 'inactive') {
+    chatAudioRecorder = null;
+  }
+
+  startChatAudioRecording();
+}
+
+function formatDurationMMSS(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+function updateChatRecUI() {
+  const timeEl = document.getElementById('chatRecTime');
+  const pauseBtn = document.getElementById('btnPauseChatAudio');
+  const dotEl = document.getElementById('chatRecDot');
+  if (!timeEl || !pauseBtn || !dotEl) return;
+
+  timeEl.textContent = `${formatDurationMMSS(chatAudioSeconds)} / 20:00`;
+  pauseBtn.textContent = chatAudioPaused ? '▶ Retomar' : '⏸ Pausar';
+  dotEl.style.opacity = chatAudioPaused ? '0.35' : '1';
+}
+
+function resetChatAudioUI() {
+  clearInterval(chatAudioTimer);
+  chatAudioTimer = null;
+  chatAudioSeconds = 0;
+  chatAudioPaused = false;
+  document.getElementById('chatRecBar').classList.remove('active');
+  document.getElementById('msgInput').style.display = 'block';
+  document.getElementById('btnChatMic').style.display = 'inline-block';
+}
+
+async function startChatAudioRecording() {
+  if (!activeChatId) return;
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') return;
+
+  stopActiveAudio();
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    showToast('Abrindo gravador do aparelho...');
+    document.getElementById('inputAudioCapture')?.click();
+    return;
+  }
+
+  try {
+    chatAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chatAudioChunks = [];
+    chatAudioSeconds = 0;
+    chatAudioPaused = false;
+    chatAudioCancelFlag = false;
+
+    chatAudioRecorder = new MediaRecorder(chatAudioStream);
+
+    chatAudioRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0 && !chatAudioCancelFlag) {
+        chatAudioChunks.push(e.data);
+      }
+    };
+
+    chatAudioRecorder.onstop = () => {
+      if (chatAudioStream) {
+        chatAudioStream.getTracks().forEach(t => t.stop());
+        chatAudioStream = null;
+      }
+
+      const shouldSend = !chatAudioCancelFlag && chatAudioChunks.length > 0;
+      const finalDuration = Math.max(1, chatAudioSeconds);
+      const blobType = chatAudioRecorder?.mimeType || 'audio/webm';
+      const chunksCopy = [...chatAudioChunks];
+      chatAudioChunks = [];
+      chatAudioRecorder = null;
+      resetChatAudioUI();
+
+      if (!shouldSend || !activeChatId) return;
+
+      const blob = new Blob(chunksCopy, { type: blobType });
+      const reader = new FileReader();
+      reader.onload = () => {
+        dispatchChatMessage({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: 'audio',
+          audioData: reader.result,
+          durationSec: finalDuration
+        });
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    document.getElementById('msgInput').style.display = 'none';
+    document.getElementById('btnChatMic').style.display = 'none';
+    document.getElementById('chatRecBar').classList.add('active');
+    updateChatRecUI();
+
+    chatAudioRecorder.start();
+    chatAudioTimer = setInterval(() => {
+      if (!chatAudioPaused && chatAudioRecorder && chatAudioRecorder.state === 'recording') {
+        chatAudioSeconds += 1;
+        updateChatRecUI();
+        if (chatAudioSeconds >= MAX_CHAT_AUDIO_SECONDS) {
+          finishChatAudioRecording();
+        }
+      }
+    }, 1000);
+  } catch (err) {
+    resetChatAudioUI();
+    showToast('Permissão de microfone pendente; abrindo gravador nativo...');
+    document.getElementById('inputAudioCapture')?.click();
+  }
+}
+
+function togglePauseChatAudio() {
+  if (!chatAudioRecorder) return;
+  if (chatAudioRecorder.state === 'recording' && typeof chatAudioRecorder.pause === 'function') {
+    chatAudioRecorder.pause();
+    chatAudioPaused = true;
+    updateChatRecUI();
+  } else if (chatAudioRecorder.state === 'paused' && typeof chatAudioRecorder.resume === 'function') {
+    chatAudioRecorder.resume();
+    chatAudioPaused = false;
+    updateChatRecUI();
+  }
+}
+
+function finishChatAudioRecording() {
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    chatAudioCancelFlag = false;
+    try {
+      if (typeof chatAudioRecorder.requestData === 'function') {
+        chatAudioRecorder.requestData();
+      }
+    } catch (e) {}
+    chatAudioRecorder.stop();
+  }
+}
+
+function cancelChatAudioRecording() {
+  chatAudioCancelFlag = true;
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    chatAudioRecorder.stop();
+  } else {
+    if (chatAudioStream) {
+      chatAudioStream.getTracks().forEach(t => t.stop());
+      chatAudioStream = null;
+    }
+    resetChatAudioUI();
+  }
+  showToast('Gravação cancelada.');
+}
+
+function handleCapturedAudioFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file || !activeChatId) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const audioData = reader.result;
+    const tempAudio = new Audio(audioData);
+    let sent = false;
+
+    const sendCaptured = (dur) => {
+      if (sent || !activeChatId) return;
+      sent = true;
+      dispatchChatMessage({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'audio',
+        audioData,
+        durationSec: Math.max(1, Math.round(dur || 1))
+      });
+    };
+
+    tempAudio.onloadedmetadata = () => sendCaptured(tempAudio.duration);
+    tempAudio.onerror = () => sendCaptured(1);
+    setTimeout(() => sendCaptured(1), 600);
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Reprodução única com clique único para pausar e retomar */
+function stopActiveAudio() {
+  if (activeAudioEl) {
+    try { activeAudioEl.pause(); } catch (e) {}
+    activeAudioEl = null;
+    activeAudioKey = null;
+  }
+}
+
+function togglePlayAudioByKey(key, audioSrc) {
+  if (!audioSrc) return;
+
+  if (activeAudioEl && activeAudioKey === key) {
+    if (!activeAudioEl.paused) {
+      activeAudioEl.pause();
+      showToast('Áudio pausado');
+    } else {
+      activeAudioEl.play().catch(() => {});
+      showToast('Áudio retomado');
+    }
+    if (activeChatId) renderMessages();
+    return;
+  }
+
+  stopActiveAudio();
+  activeAudioKey = key;
+  activeAudioEl = new Audio(audioSrc);
+  activeAudioEl.onended = () => {
+    if (activeAudioKey === key) {
+      activeAudioEl = null;
+      activeAudioKey = null;
+      if (activeChatId) renderMessages();
+    }
+  };
+  activeAudioEl.play().catch(() => {});
+  if (activeChatId) renderMessages();
+}
+
+function toggleChatAudioMsg(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg || !msg.audioData) return;
+  togglePlayAudioByKey('msg_' + msgId, msg.audioData);
+}
+
+function linkifyText(raw) {
+  const escaped = escapeHtml(raw);
+  const urlRegex = /(https?:\/\/[^\s<]+)/g;
+  return escaped.replace(urlRegex, (url) => {
+    return `<a class="msg-link" href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+  });
+}
+
+function renderMessages() {
+  const area = document.getElementById('messagesArea');
+  const list = [...(state.messages[activeChatId] || [])].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  const isGroup = !!state.groups[activeChatId];
+
+  area.innerHTML = list.map(m => {
+    const isOut = m.sender === state.user.handle;
+    const isStickerLike = m.type === 'sticker' || m.type === 'gif';
+    const senderHeader = (isGroup && !isOut) ? `<div class="msg-sender">${escapeHtml(m.senderName || m.sender)}</div>` : '';
+
+    let contentHtml = '';
+    if (m.type === 'text') {
+      contentHtml = `<div>${linkifyText(m.text)}</div>`;
+    } else if (m.type === 'audio') {
+      const key = 'msg_' + m.id;
+      const isPlayingThis = activeAudioEl && activeAudioKey === key && !activeAudioEl.paused;
+      const icon = isPlayingThis ? '⏸' : '▶';
+      const dur = formatDurationMMSS(m.durationSec || 0);
+      contentHtml = `
+        <div class="audio-bubble-btn" onclick="toggleChatAudioMsg('${m.id}')">
+          <div class="audio-bubble-icon">${icon}</div>
+          <div>
+            <div style="font-size:13px;font-weight:700">${isPlayingThis ? 'Pausar áudio' : 'Ouvir áudio'}</div>
+            <div style="font-size:11px;color:var(--text-secondary)">${dur} • Toque para pausar/voltar</div>
+          </div>
+        </div>
+      `;
+    } else if (m.type === 'image') {
+      contentHtml = `<img class="msg-media-img" src="${m.mediaData}">`;
+    } else if (m.type === 'video') {
+      contentHtml = `<video class="msg-media-vid" src="${m.mediaData}" controls playsinline></video>`;
+    } else if (m.type === 'sticker' || m.type === 'gif') {
+      const s = m.stickerData || {};
+      const hasAudio = !!s.audioUrl;
+      const clickAudio = hasAudio ? `onclick="playStickerAudio('${m.id}')"` : '';
+      if (s.emoji) {
+        contentHtml = `<span class="msg-sticker-emoji" ${clickAudio}>${s.emoji}</span>`;
+      } else {
+        contentHtml = `<div style="position:relative;display:inline-block" ${clickAudio}>
+          <img class="msg-sticker-img" src="${s.dataUrl}">
+          ${hasAudio ? '<span class="audio-tag">🔊 Áudio</span>' : ''}
+        </div>`;
+      }
+    } else if (m.type === 'file') {
+      const fm = m.fileMeta || {};
+      const sizeStr = formatBytes(fm.size || 0);
+      const statusText = fm.ready
+        ? `<span style="color:var(--accent);font-weight:700;cursor:pointer" onclick="downloadChatFile('${fm.fileId}', '${escapeHtml(fm.name)}')">⬇ Toque para baixar (${sizeStr})</span>`
+        : `<span>Carregando... ${fm.progress || 0}% (${sizeStr})</span>`;
+      contentHtml = `
+        <div class="file-card" ${fm.ready ? `onclick="downloadChatFile('${fm.fileId}', '${escapeHtml(fm.name)}')"` : ''}>
+          <div style="font-size:24px">📄</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(fm.name || 'Arquivo')}</div>
+            <div style="font-size:11px;margin-top:2px">${statusText}</div>
+            ${!fm.ready ? `<div class="progress-bar"><div class="progress-fill" style="width:${fm.progress || 0}%"></div></div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    const ticks = isOut && !isGroup ? (m.read ? '✓✓' : '✓') : '';
+    const editedTag = m.edited ? 'editada • ' : '';
+
+    return `
+      <div class="msg-row ${isOut ? 'out' : 'in'}"
+           ontouchstart="startLongPress(event, '${m.id}')"
+           ontouchend="cancelLongPress()"
+           ontouchmove="cancelLongPress()"
+           onmousedown="startLongPress(event, '${m.id}')"
+           onmouseup="cancelLongPress()"
+           oncontextmenu="event.preventDefault(); openMessageContextMenu('${m.id}')">
+        <div class="msg-bubble ${isStickerLike ? 'sticker-mode' : ''}">
+          ${senderHeader}
+          ${contentHtml}
+          <div class="msg-meta">${editedTag}${formatTime(m.timestamp)} ${ticks}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  area.scrollTop = area.scrollHeight;
+}
+
+let longPressTimer = null;
+function startLongPress(e, msgId) {
+  cancelLongPress();
+  longPressTimer = setTimeout(() => {
+    openMessageContextMenu(msgId);
+  }, 520);
+}
+function cancelLongPress() {
+  clearTimeout(longPressTimer);
+}
+
+function openMessageContextMenu(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg) return;
+
+  const isMine = msg.sender === state.user.handle;
+  const grp = state.groups[activeChatId];
+  const isModOrOwner = grp && (grp.owner === state.user.handle || (grp.mods || []).includes(state.user.handle));
+  const canDeleteAll = isMine || isModOrOwner;
+  const isStickerOrGif = msg.type === 'sticker' || msg.type === 'gif';
+
+  let buttons = '';
+
+  if (isStickerOrGif) {
+    if (!isMine && msg.stickerData?.dataUrl) {
+      buttons += `<button class="action-list-btn" onclick="stealSticker('${msg.id}')">🥷 Roubar / Salvar Figurinha</button>`;
+    }
+    if (msg.stickerData?.dataUrl) {
+      buttons += `<button class="action-list-btn" onclick="downloadStickerFromChat('${msg.id}')">⬇ Baixar Figurinha</button>`;
+    }
+  }
+
+  if (isMine && msg.type === 'text') {
+    buttons += `<button class="action-list-btn" onclick="promptEditMessage('${msg.id}')">✏️ Editar Mensagem</button>`;
+  }
+
+  buttons += `<button class="action-list-btn" onclick="deleteMessageForMe('${msg.id}')">🗑️ Apagar só para mim</button>`;
+
+  if (canDeleteAll) {
+    buttons += `<button class="action-list-btn" style="color:var(--danger)" onclick="deleteMessageForAll('${msg.id}')">🗑️ Apagar para todos</button>`;
+  }
+
+  buttons += `<button class="btn btn-secondary" style="width:100%;margin-top:4px" onclick="closeModal()">Cancelar</button>`;
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Opções</div>
+    ${buttons}
+  `;
+  openModal();
+}
+
+function promptEditMessage(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg || msg.sender !== state.user.handle) return;
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Editar Mensagem</div>
+    <input id="editMsgInput" class="input-ctrl" value="${escapeHtml(msg.text)}">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmEditMessage('${msg.id}')">Salvar</button>
+    </div>
+  `;
+}
+
+function confirmEditMessage(msgId) {
+  const newText = document.getElementById('editMsgInput').value.trim();
+  if (!newText) return;
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId && m.sender === state.user.handle);
+  if (!msg) return;
+
+  msg.text = newText;
+  msg.edited = true;
+  saveState();
+  renderMessages();
+  renderChatList();
+  closeModal();
+
+  const isGroup = !!state.groups[activeChatId];
+  const pkt = { type: 'EDIT_MSG', isGroup, chatId: activeChatId, msgId, newText };
+  if (isGroup) broadcastGroupPacket(activeChatId, pkt);
+  else sendP2P(activeChatId, pkt);
+}
+
+function deleteMessageForMe(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const idx = list.findIndex(m => m.id === msgId);
+  if (idx !== -1) {
+    list.splice(idx, 1);
+    saveState();
+    renderMessages();
+    renderChatList();
+  }
+  closeModal();
+}
+
+function deleteMessageForAll(msgId) {
+  deleteMessageForMe(msgId);
+  const isGroup = !!state.groups[activeChatId];
+  const pkt = { type: 'DELETE_ALL', isGroup, chatId: activeChatId, msgId };
+  if (isGroup) broadcastGroupPacket(activeChatId, pkt);
+  else sendP2P(activeChatId, pkt);
+}
+
+/* =========================================================
+   6. FIGURINHAS, GIFS (COM ÁUDIO) E ROUBAR/BAIXAR
+========================================================= */
+function toggleStickerDrawer() {
+  const d = document.getElementById('stickerDrawer');
+  d.classList.toggle('open');
+  if (d.classList.contains('open')) renderDrawerGrid();
+}
+
+function switchDrawerTab(tab) {
+  activeDrawerTab = tab;
+  document.getElementById('tabStickers').classList.toggle('active', tab === 'stickers');
+  document.getElementById('tabGifs').classList.toggle('active', tab === 'gifs');
+  renderDrawerGrid();
+}
+
+function renderDrawerGrid() {
+  const grid = document.getElementById('drawerGrid');
+  let list = [];
+  if (activeDrawerTab === 'stickers') {
+    const custom = state.customStickers.filter(s => s.kind === 'sticker');
+    list = [...custom, ...DEFAULT_STICKERS];
+  } else {
+    list = state.customStickers.filter(s => s.kind === 'gif');
+  }
+
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;font-size:13px;color:var(--text-secondary);padding:20px">
+      Nenhum GIF salvo ainda.<br>Crie figurinhas e GIFs nas <strong>Configurações</strong>!
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((s) => {
+    const inner = s.emoji
+      ? `<span style="font-size:38px">${s.emoji}</span>`
+      : `<img src="${s.dataUrl}">`;
+    const tag = s.audioUrl ? `<span class="audio-tag">🔊</span>` : '';
+    return `<div class="sticker-cell" onclick="sendStickerFromDrawer('${s.id}')">${inner}${tag}</div>`;
+  }).join('');
+}
+
+function sendStickerFromDrawer(stId) {
+  const all = [...state.customStickers, ...DEFAULT_STICKERS];
+  const found = all.find(s => s.id === stId);
+  if (!found || !activeChatId) return;
+
+  if (found.audioUrl) {
+    togglePlayAudioByKey('st_' + found.id, found.audioUrl);
+  }
+
+  dispatchChatMessage({
+    id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    type: found.kind === 'gif' ? 'gif' : 'sticker',
+    stickerData: {
+      id: found.id,
+      kind: found.kind,
+      emoji: found.emoji || '',
+      dataUrl: found.dataUrl || '',
+      audioUrl: found.audioUrl || ''
+    }
+  });
+  document.getElementById('stickerDrawer').classList.remove('open');
+}
+
+function playStickerAudio(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (msg?.stickerData?.audioUrl) {
+    togglePlayAudioByKey('sticker_msg_' + msgId, msg.stickerData.audioUrl);
+  }
+}
+
+function stealSticker(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg || !msg.stickerData?.dataUrl) return;
+
+  state.customStickers.unshift({
+    id: 'st_' + Date.now(),
+    kind: msg.type === 'gif' ? 'gif' : 'sticker',
+    dataUrl: msg.stickerData.dataUrl,
+    audioUrl: msg.stickerData.audioUrl || ''
+  });
+  saveState();
+  closeModal();
+  showToast('Figurinha salva na sua coleção!');
+}
+
+function downloadStickerFromChat(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg || !msg.stickerData?.dataUrl) return;
+
+  const a = document.createElement('a');
+  a.href = msg.stickerData.dataUrl;
+  a.download = (msg.type === 'gif' ? 'gif_ecozap_' : 'figurinha_ecozap_') + Date.now() + (msg.type === 'gif' ? '.gif' : '.png');
+  a.click();
+  closeModal();
+}
+
+/* =========================================================
+   7. ENVIO DE FOTOS, VÍDEOS, ÁUDIO NATIVO E ARQUIVOS ATÉ 1 GB
+========================================================= */
+function openAttachMenu() {
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Enviar Mídia ou Arquivo</div>
+    <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputPhotoVid').click()">🖼️ Foto ou Vídeo da Galeria</button>
+    <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputAudioCapture').click()">🎙️ Gravar Áudio do Aparelho</button>
+    <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputAnyFile').click()">📁 Arquivo (Máximo 1 GB)</button>
+    <button class="btn btn-secondary" style="width:100%" onclick="closeModal()">Cancelar</button>
+  `;
+  openModal();
+}
+
+function handleMediaSelected(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file || !activeChatId) return;
+
+  if (file.type === 'image/gif') {
+    const reader = new FileReader();
+    reader.onload = () => {
+      dispatchChatMessage({
+        id: 'm_' + Date.now(),
+        type: 'gif',
+        stickerData: { kind: 'gif', dataUrl: reader.result, audioUrl: '' }
+      });
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  if (file.type.startsWith('image/')) {
+    const maxDim = state.settings.mediaQuality === 'light' ? 720 : 1280;
+    const quality = state.settings.mediaQuality === 'light' ? 0.65 : 0.85;
+    compressImageFile(file, maxDim, quality, (dataUrl) => {
+      dispatchChatMessage({
+        id: 'm_' + Date.now(),
+        type: 'image',
+        mediaData: dataUrl
+      });
+    });
+    return;
+  }
+
+  if (file.type.startsWith('video/')) {
+    if (file.size > 25 * 1024 * 1024) {
+      showToast('Vídeos acima de 25MB devem ser enviados como Arquivo (até 1 GB).');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      dispatchChatMessage({
+        id: 'm_' + Date.now(),
+        type: 'video',
+        mediaData: reader.result
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+async function handleLargeFileSelected(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file || !activeChatId) return;
+
+  const MAX_BYTES = 1024 * 1024 * 1024;
+  if (file.size > MAX_BYTES) {
+    showToast('O tamanho máximo permitido é 1 GB.');
+    return;
+  }
+
+  const transferId = 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  const msgId = 'm_' + Date.now();
+  const isGroup = !!state.groups[activeChatId];
+  const meta = {
+    name: file.name,
+    size: file.size,
+    mime: file.type || 'application/octet-stream'
+  };
+
+  await saveFileBlobIDB(transferId, file, file.name, meta.mime);
+
+  appendMessageLocal(activeChatId, {
+    id: msgId,
+    chatId: activeChatId,
+    isGroup,
+    sender: state.user.handle,
+    senderName: state.user.name,
+    type: 'file',
+    fileMeta: { ...meta, progress: 0, ready: false, fileId: transferId },
+    timestamp: Date.now()
+  });
+  saveState();
+  renderMessages();
+  renderChatList();
+
+  const startPkt = {
+    type: 'FILE_START',
+    isGroup,
+    chatId: activeChatId,
+    transferId,
+    msgId,
+    senderName: state.user.name,
+    meta
+  };
+  if (isGroup) broadcastGroupPacket(activeChatId, startPkt);
+  else sendP2P(activeChatId, startPkt);
+
+  const CHUNK_SIZE = 64 * 1024;
+  let offset = 0;
+
+  while (offset < file.size) {
+    const slice = file.slice(offset, offset + CHUNK_SIZE);
+    const buffer = await slice.arrayBuffer();
+    const chunkPkt = {
+      type: 'FILE_CHUNK',
+      isGroup,
+      chatId: activeChatId,
+      transferId,
+      chunk: buffer
+    };
+    if (isGroup) broadcastGroupPacket(activeChatId, chunkPkt);
+    else sendP2P(activeChatId, chunkPkt);
+
+    offset += buffer.byteLength;
+    const pct = Math.min(99, Math.floor((offset / file.size) * 100));
+    updateFileMsgProgress(activeChatId, msgId, pct, false);
+
+    await new Promise(r => setTimeout(r, 8));
+  }
+
+  const endPkt = { type: 'FILE_END', isGroup, chatId: activeChatId, transferId };
+  if (isGroup) broadcastGroupPacket(activeChatId, endPkt);
+  else sendP2P(activeChatId, endPkt);
+
+  updateFileMsgProgress(activeChatId, msgId, 100, true);
+  saveState();
+  if (activeChatId) renderMessages();
+}
+
+function updateFileMsgProgress(chatId, msgId, progress, ready) {
+  const list = state.messages[chatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg || !msg.fileMeta) return;
+  msg.fileMeta.progress = progress;
+  msg.fileMeta.ready = ready;
+  if (activeChatId === chatId) renderMessages();
+}
+
+async function downloadChatFile(fileId, fileName) {
+  const record = await getFileBlobIDB(fileId);
+  if (!record || !record.blob) {
+    showToast('Arquivo ainda carregando ou removido do cache.');
+    return;
+  }
+  const url = URL.createObjectURL(record.blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName || record.name || 'arquivo';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* =========================================================
+   8. CHAMADAS DE ÁUDIO E VÍDEO (EXCLUSIVO INDIVIDUAL + VIVA-VOZ)
+========================================================= */
+async function startCall(withVideo) {
+  if (!activeChatId || state.groups[activeChatId]) return;
+  const target = state.contacts[activeChatId];
+  if (!target || target.blocked) return;
+
+  isVideoCall = withVideo;
+  camEnabled = withVideo;
+  remoteCamEnabled = withVideo;
+  micMuted = false;
+  speakerBoosted = false;
+
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: withVideo ? { facingMode: 'user' } : false
+    });
+  } catch (e) {
+    showToast('Permita acesso ao microfone/câmera para ligar.');
+    return;
+  }
+
+  openActiveCallUI(target.name, 'Chamando...');
+  const call = peer.call(handleToPeerId(activeChatId), localStream, {
+    metadata: {
+      isVideo: withVideo,
+      name: state.user.name,
+      handle: state.user.handle
+    }
+  });
+
+  if (!call) {
+    cleanupCallUI();
+    showToast('Contato offline no momento.');
+    return;
+  }
+  currentMediaCall = call;
+  bindMediaCallEvents(call);
+}
+
+function openIncomingCallUI(callerHandle, meta) {
+  const c = state.contacts[callerHandle] || { name: meta.name || callerHandle, avatar: '' };
+  isVideoCall = !!meta.isVideo;
+  camEnabled = isVideoCall;
+  remoteCamEnabled = isVideoCall;
+
+  document.getElementById('callPeerName').textContent = c.name;
+  document.getElementById('callStatusText').textContent = isVideoCall ? 'Videochamada recebida...' : 'Chamada de voz recebida...';
+  document.getElementById('incomingCallBtns').style.display = 'flex';
+  document.getElementById('activeCallBtns').style.display = 'none';
+  renderCallAvatarFallback(c);
+  document.getElementById('callOverlay').classList.add('open');
+  triggerApkNotification('EcoZap • Chamada', (c.name || callerHandle) + ' está chamando');
+}
+
+async function acceptIncomingCall() {
+  if (!currentMediaCall) return;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: isVideoCall ? { facingMode: 'user' } : false
+    });
+  } catch (e) {
+    showToast('Erro ao acessar microfone/câmera.');
+    rejectIncomingCall();
+    return;
+  }
+
+  const callerHandle = '@' + currentMediaCall.peer.replace(/^ecozap_/, '');
+  const c = state.contacts[callerHandle] || { name: callerHandle };
+  openActiveCallUI(c.name, 'Conectado');
+
+  currentMediaCall.answer(localStream);
+  bindMediaCallEvents(currentMediaCall);
+  sendP2P(callerHandle, { type: 'CALL_CAM_STATE', camEnabled });
+}
+
+function rejectIncomingCall() {
+  if (currentMediaCall) {
+    const callerHandle = '@' + currentMediaCall.peer.replace(/^ecozap_/, '');
+    sendP2P(callerHandle, { type: 'CALL_END' });
+    currentMediaCall.close();
+  }
+  cleanupCallUI();
+}
+
+function openActiveCallUI(peerName, statusText) {
+  document.getElementById('callPeerName').textContent = peerName;
+  document.getElementById('callStatusText').textContent = statusText;
+  document.getElementById('incomingCallBtns').style.display = 'none';
+  document.getElementById('activeCallBtns').style.display = 'flex';
+  document.getElementById('btnToggleCam').classList.toggle('active', camEnabled);
+  document.getElementById('btnMuteMic').classList.remove('active');
+  document.getElementById('btnSpeaker').classList.remove('active');
+
+  const localVid = document.getElementById('localVideo');
+  if (localStream && camEnabled) {
+    localVid.srcObject = localStream;
+    localVid.style.display = 'block';
+  } else {
+    localVid.style.display = 'none';
+  }
+
+  document.getElementById('callOverlay').classList.add('open');
+  updateCallStageUI();
+}
+
+function bindMediaCallEvents(call) {
+  const remoteHandle = '@' + call.peer.replace(/^ecozap_/, '');
+
+  call.on('stream', (remoteStream) => {
+    document.getElementById('callStatusText').textContent = 'Em chamada';
+    const remoteVid = document.getElementById('remoteVideo');
+    remoteVid.srcObject = remoteStream;
+    setupSpeakerGain(remoteStream);
+    updateCallStageUI();
+  });
+
+  call.on('close', () => {
+    cleanupCallUI();
+  });
+
+  call.on('error', () => {
+    cleanupCallUI();
+  });
+
+  call._remoteHandle = remoteHandle;
+}
+
+function setupSpeakerGain(stream) {
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(stream);
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = speakerBoosted ? 2.4 : 1.0;
+    src.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    document.getElementById('remoteVideo').muted = true;
+  } catch (e) {}
+}
+
+function toggleSpeakerBoost() {
+  speakerBoosted = !speakerBoosted;
+  document.getElementById('btnSpeaker').classList.toggle('active', speakerBoosted);
+  if (gainNode) {
+    gainNode.gain.value = speakerBoosted ? 2.4 : 1.0;
+  }
+  showToast(speakerBoosted ? 'Viva-Voz ativado (volume aumentado)' : 'Viva-Voz normal');
+}
+
+function toggleMic() {
+  micMuted = !micMuted;
+  document.getElementById('btnMuteMic').classList.toggle('active', micMuted);
+  if (localStream) {
+    localStream.getAudioTracks().forEach(t => { t.enabled = !micMuted; });
+  }
+}
+
+async function toggleCamera() {
+  if (!currentMediaCall) return;
+  const remoteHandle = currentMediaCall._remoteHandle || activeChatId;
+
+  if (camEnabled) {
+    camEnabled = false;
+    if (localStream) {
+      localStream.getVideoTracks().forEach(t => {
+        t.stop();
+        localStream.removeTrack(t);
+      });
+    }
+    document.getElementById('localVideo').srcObject = null;
+    document.getElementById('localVideo').style.display = 'none';
+  } else {
+    try {
+      const vidStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      const newTrack = vidStream.getVideoTracks()[0];
+      if (localStream) localStream.addTrack(newTrack);
+      const sender = currentMediaCall.peerConnection?.getSenders().find(s => s.track?.kind === 'video');
+      if (sender) await sender.replaceTrack(newTrack);
+      camEnabled = true;
+      const localVid = document.getElementById('localVideo');
+      localVid.srcObject = localStream;
+      localVid.style.display = 'block';
+    } catch (e) {
+      showToast('Não foi possível ligar a câmera.');
+    }
+  }
+
+  document.getElementById('btnToggleCam').classList.toggle('active', camEnabled);
+  sendP2P(remoteHandle, { type: 'CALL_CAM_STATE', camEnabled });
+  updateCallStageUI();
+}
+
+function updateCallStageUI() {
+  const remoteHandle = currentMediaCall?._remoteHandle || activeChatId;
+  const c = state.contacts[remoteHandle] || { name: remoteHandle || 'Amigo', avatar: '' };
+  const remoteVid = document.getElementById('remoteVideo');
+  const fallback = document.getElementById('callAvatarFallback');
+
+  if (remoteCamEnabled) {
+    remoteVid.style.display = 'block';
+    fallback.style.display = 'none';
+  } else {
+    remoteVid.style.display = 'none';
+    fallback.style.display = 'flex';
+    renderCallAvatarFallback(c);
+  }
+}
+
+function renderCallAvatarFallback(c) {
+  const fallback = document.getElementById('callAvatarFallback');
+  const av = c.avatar
+    ? `<img src="${c.avatar}">`
+    : `<div class="big-initial">${escapeHtml((c.name || '?')[0].toUpperCase())}</div>`;
+  fallback.innerHTML = `${av}<div style="font-size:15px;color:#E9EDEF">${escapeHtml(c.name || '')}</div>`;
+}
+
+function endCall() {
+  if (currentMediaCall) {
+    const remoteHandle = currentMediaCall._remoteHandle || activeChatId;
+    if (remoteHandle) sendP2P(remoteHandle, { type: 'CALL_END' });
+    currentMediaCall.close();
+  }
+  cleanupCallUI();
+}
+
+function cleanupCallUI() {
+  if (localStream) {
+    localStream.getTracks().forEach(t => t.stop());
+    localStream = null;
+  }
+  if (audioCtx) {
+    try { audioCtx.close(); } catch (e) {}
+    audioCtx = null;
+    gainNode = null;
+  }
+  currentMediaCall = null;
+  document.getElementById('remoteVideo').srcObject = null;
+  document.getElementById('localVideo').srcObject = null;
+  document.getElementById('callOverlay').classList.remove('open');
+}
+
+/* =========================================================
+   9. CONFIGURAÇÕES, TEMAS, CRIADOR DE FIGURINHA/GIF E CACHE
+========================================================= */
+function openSettings() {
+  document.getElementById('setProfileName').textContent = state.user.name;
+  document.getElementById('setProfileHandle').textContent = state.user.handle;
+  document.getElementById('setProfileGmail').textContent = state.user.gmail || 'Não cadastrado';
+  document.getElementById('inviteLinkPreview').textContent = buildInviteUrl();
+  document.getElementById('themeSelect').value = state.settings.theme;
+  document.getElementById('ghostModeCheck').checked = !!state.settings.ghostMode;
+  document.getElementById('disappearSelect').value = String(state.settings.disappearMs || 0);
+  document.getElementById('mediaQualitySelect').value = state.settings.mediaQuality || 'light';
+
+  renderBlockedList();
+  updateStorageCounter();
+  showScreen('screenSettings');
+}
+
+function buildInviteUrl() {
+  const base = window.location.origin + window.location.pathname;
+  return `${base}?add=${encodeURIComponent(state.user.handle)}`;
+}
+
+function copyInviteLink() {
+  const url = buildInviteUrl();
+  navigator.clipboard?.writeText(url).then(() => {
+    showToast('Link de convite copiado!');
+  }).catch(() => {
+    showToast(url);
+  });
+}
+
+function changeTheme(val) {
+  state.settings.theme = val;
+  saveState();
+  applyThemeAndBg();
+}
+
+function applyThemeAndBg() {
+  const isDark = state.settings.theme === 'dark';
+  document.body.classList.toggle('dark-theme', isDark);
+  const area = document.getElementById('messagesArea');
+  if (!isDark && state.settings.chatBg) {
+    area.style.backgroundImage = `url(${state.settings.chatBg})`;
+  } else {
+    area.style.backgroundImage = 'none';
+  }
+}
+
+function changeAvatar(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  compressImageFile(file, 220, 0.75, (dataUrl) => {
+    state.user.avatar = dataUrl;
+    saveState();
+    updateFabAvatar();
+    Object.keys(connections).forEach(h => {
+      sendP2P(h, { type: 'PROFILE_SYNC', user: { handle: state.user.handle, name: state.user.name, avatar: dataUrl } });
+    });
+    showToast('Foto de perfil atualizada!');
+  });
+}
+
+function updateFabAvatar() {
+  const fab = document.getElementById('fabProfile');
+  if (!state.user) return;
+  fab.innerHTML = state.user.avatar
+    ? `<img src="${state.user.avatar}">`
+    : escapeHtml(state.user.name[0].toUpperCase());
+}
+
+function changeChatBg(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  compressImageFile(file, 960, 0.72, (dataUrl) => {
+    state.settings.chatBg = dataUrl;
+    saveState();
+    applyThemeAndBg();
+    showToast('Fundo dos chats atualizado!');
+  });
+}
+
+function resetChatBg() {
+  state.settings.chatBg = '';
+  saveState();
+  applyThemeAndBg();
+  showToast('Fundo padrão restaurado.');
+}
+
+async function toggleRecordCreatorAudio() {
+  const btn = document.getElementById('btnRecordStickerAudio');
+  const status = document.getElementById('creatorAudioStatus');
+
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    btn.textContent = '🎙️ Gravar Áudio';
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.onload = () => {
+        recordedAudioDataUrl = reader.result;
+        status.textContent = 'Áudio gravado pronto para anexar!';
+      };
+      reader.readAsDataURL(blob);
+    };
+    mediaRecorder.start();
+    btn.textContent = '⏹️ Parar Gravação';
+    status.textContent = 'Gravando áudio...';
+  } catch (e) {
+    showToast('Não foi possível acessar o microfone.');
+  }
+}
+
+function saveCreatedStickerOrGif() {
+  const kind = document.getElementById('creatorType').value;
+  const imgInput = document.getElementById('creatorImgInput');
+  const audioInput = document.getElementById('creatorAudioFile');
+  const file = imgInput.files[0];
+
+  if (!file) {
+    showToast('Selecione uma imagem ou GIF.');
+    return;
+  }
+
+  const finalizeSave = (imgDataUrl, audioDataUrl) => {
+    state.customStickers.unshift({
+      id: 'st_' + Date.now(),
+      kind,
+      dataUrl: imgDataUrl,
+      audioUrl: audioDataUrl || ''
+    });
+    saveState();
+    imgInput.value = '';
+    audioInput.value = '';
+    recordedAudioDataUrl = '';
+    document.getElementById('creatorAudioStatus').textContent = '';
+    showToast(kind === 'gif' ? 'GIF salvo com sucesso!' : 'Figurinha salva com sucesso!');
+  };
+
+  const processAudio = (imgDataUrl) => {
+    if (audioInput.files[0]) {
+      const r = new FileReader();
+      r.onload = () => finalizeSave(imgDataUrl, r.result);
+      r.readAsDataURL(audioInput.files[0]);
+    } else {
+      finalizeSave(imgDataUrl, recordedAudioDataUrl);
+    }
+  };
+
+  if (kind === 'gif' || file.type === 'image/gif') {
+    const reader = new FileReader();
+    reader.onload = () => processAudio(reader.result);
+    reader.readAsDataURL(file);
+  } else {
+    compressImageFile(file, 260, 0.8, (dataUrl) => processAudio(dataUrl));
+  }
+}
+
+function toggleGhostMode(val) {
+  state.settings.ghostMode = val;
+  saveState();
+}
+
+function changeDisappearTime(val) {
+  state.settings.disappearMs = Number(val) || 0;
+  saveState();
+  purgeExpiredMessages();
+}
+
+function purgeExpiredMessages() {
+  const ttl = Number(state.settings.disappearMs || 0);
+  if (!ttl) return;
+  const cutoff = Date.now() - ttl;
+  let changed = false;
+
+  Object.keys(state.messages).forEach(chatId => {
+    const before = state.messages[chatId].length;
+    state.messages[chatId] = state.messages[chatId].filter(m => m.timestamp > cutoff);
+    if (state.messages[chatId].length !== before) changed = true;
+  });
+
+  if (changed) {
+    saveState();
+    if (activeChatId) renderMessages();
+    renderChatList();
+  }
+}
+
+function renderBlockedList() {
+  const container = document.getElementById('blockedListContainer');
+  const blocked = Object.values(state.contacts).filter(c => c.blocked);
+
+  if (!blocked.length) {
+    container.innerHTML = `<p style="font-size:13px;color:var(--text-secondary)">Nenhum contato bloqueado.</p>`;
+    return;
+  }
+
+  container.innerHTML = blocked.map(c => `
+    <div class="setting-row">
+      <div class="setting-text">
+        <h4>${escapeHtml(c.name)}</h4>
+        <p>${escapeHtml(c.handle)}</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="unblockContact('${c.handle}')">Desbloquear</button>
+    </div>
+  `).join('');
+}
+
+function unblockContact(handle) {
+  if (state.contacts[handle]) {
+    state.contacts[handle].blocked = false;
+    saveState();
+    connectToPeer(handle);
+    renderBlockedList();
+    renderChatList();
+    showToast(handle + ' desbloqueado!');
+  }
+}
+
+function updateStorageCounter() {
+  const raw = localStorage.getItem(STORAGE_KEY) || '';
+  const bytes = new Blob([raw]).size;
+  document.getElementById('storageUsageText').textContent =
+    `Dados locais: ${formatBytes(bytes)} usados no armazenamento`;
+}
+
+function changeMediaQuality(val) {
+  state.settings.mediaQuality = val;
+  saveState();
+}
+
+async function clearOldMediaCache() {
+  Object.keys(state.messages).forEach(chatId => {
+    state.messages[chatId] = state.messages[chatId].filter(m => m.type === 'text');
+  });
+  await clearAllIDBFiles();
+  saveState();
+  updateStorageCounter();
+  renderChatList();
+  showToast('Mídias antigas apagadas! Mensagens de texto mantidas.');
+}
+
+/* =========================================================
+   UTILITÁRIOS
+========================================================= */
+function compressImageFile(file, maxDim, quality, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function openModal() {
+  document.getElementById('genericModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('genericModal').classList.remove('open');
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.user) {
+    if (!peer) {
+      initPeer();
+    } else {
+      if (peer.disconnected) {
+        try { peer.reconnect(); } catch (e) {}
+      }
+      Object.keys(state.contacts).forEach(h => {
+        if (!state.contacts[h].blocked) connectToPeer(h);
+      });
+    }
+  }
+});
+
+/* =========================================================
+   INICIALIZAÇÃO
+========================================================= */
+window.addEventListener('DOMContentLoaded', async () => {
+  await initIDB();
+  loadState();
+
+  const params = new URLSearchParams(window.location.search);
+  const addParam = params.get('add');
+  if (addParam) {
+    const norm = normalizeHandle(addParam);
+    pendingAddHandle = norm;
+    sessionStorage.setItem(SESSION_INVITE_KEY, norm);
+    window.history.replaceState({}, '', window.location.pathname);
+  } else {
+    const savedInvite = sessionStorage.getItem(SESSION_INVITE_KEY);
+    if (savedInvite) pendingAddHandle = normalizeHandle(savedInvite);
+  }
+
+  if (state.user) {
+    if (!state.user.termsAccepted) {
+      showScreen('screenTerms');
+    } else {
+      enterApp(false);
+    }
+  } else {
+    switchAuthMode('login');
+    showScreen('screenAuth');
+  }
+});
+</script>
+</body>
+</html>
