@@ -99,7 +99,31 @@
     font-size: 13px;
     color: var(--text-secondary);
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
+  }
+  .auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    background: var(--bg-surface);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .auth-tab.active {
+    background: var(--accent);
+    color: #fff;
   }
   .field-label {
     font-size: 12px;
@@ -531,6 +555,31 @@
     border-radius: 8px;
     display: block;
   }
+  .audio-bubble-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.06);
+    cursor: pointer;
+    min-width: 175px;
+  }
+  body.dark-theme .audio-bubble-btn {
+    background: rgba(255,255,255,0.08);
+  }
+  .audio-bubble-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
   .file-card {
     display: flex;
     align-items: center;
@@ -573,6 +622,44 @@
     color: var(--text-primary);
     font-size: 15px;
     outline: none;
+  }
+  .rec-bar {
+    flex: 1;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 22px;
+    background: var(--input-box);
+    border: 1px solid var(--border-color);
+  }
+  .rec-bar.active {
+    display: flex;
+  }
+  .rec-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--danger);
+    flex-shrink: 0;
+  }
+  .rec-time {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+  .rec-mini-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    white-space: nowrap;
   }
   .send-btn {
     width: 42px;
@@ -875,22 +962,34 @@
 </head>
 <body>
 
-<!-- 1. TELA DE LOGIN / CADASTRO -->
+<!-- 1. TELA DE ENTRAR / CRIAR CONTA -->
 <div id="screenAuth" class="screen">
   <div class="auth-box">
     <div class="logo-title">EcoZap</div>
-    <div class="logo-sub">Conexão direta P2P • Sem servidor • Leve</div>
+    <div class="logo-sub">Conexão direta P2P • 100% Local • v1.1</div>
 
-    <label class="field-label">Seu Nome</label>
-    <input id="authName" class="input-ctrl" type="text" placeholder="Ex: João Silva">
+    <div class="auth-tabs">
+      <button id="tabAuthLogin" type="button" class="auth-tab active" onclick="switchAuthMode('login')">Entrar</button>
+      <button id="tabAuthRegister" type="button" class="auth-tab" onclick="switchAuthMode('register')">Criar Conta</button>
+    </div>
+
+    <div id="registerNameGroup" style="display:none">
+      <label class="field-label">Seu Nome</label>
+      <input id="authName" class="input-ctrl" type="text" placeholder="Ex: João Silva">
+    </div>
 
     <label class="field-label">Seu @ (arroba único)</label>
     <input id="authHandle" class="input-ctrl" type="text" placeholder="Ex: @joao123">
 
+    <div id="registerGmailGroup" style="display:none">
+      <label class="field-label">Seu Gmail (obrigatório para criar conta)</label>
+      <input id="authGmail" class="input-ctrl" type="email" placeholder="Ex: seuemail@gmail.com">
+    </div>
+
     <label class="field-label">Senha Local</label>
     <input id="authPass" class="input-ctrl" type="password" placeholder="Digite sua senha">
 
-    <button class="btn btn-primary" onclick="handleAuthSubmit()">Entrar / Criar Conta</button>
+    <button id="btnAuthSubmit" class="btn btn-primary" onclick="handleAuthSubmit()">Entrar</button>
   </div>
 </div>
 
@@ -941,7 +1040,7 @@
     <div id="chatHeadAvatar" class="avatar avatar-sm"></div>
     <div class="chat-head-info" onclick="openChatDetails()">
       <div id="chatHeadTitle" class="chat-head-title">Contato</div>
-      <div id="chatHeadSub" class="chat-head-sub">online</div>
+      <div id="chatHeadSub" class="chat-head-sub">offline</div>
     </div>
     <div class="chat-head-btns">
       <button id="btnAudioCall" class="head-icon" onclick="startCall(false)" title="Chamada de Voz">📞</button>
@@ -967,8 +1066,17 @@
   <div id="chatFooter" class="chat-footer">
     <button class="tool-btn" onclick="toggleStickerDrawer()" title="Figurinhas e GIFs">😊</button>
     <button class="tool-btn" onclick="openAttachMenu()" title="Foto, Vídeo ou Arquivo">📎</button>
-    <input id="msgInput" class="chat-input" type="text" placeholder="Mensagem" oninput="handleTyping()" onkeydown="if(event.key==='Enter') sendTextMessage()">
-    <button class="send-btn" onclick="sendTextMessage()">➤</button>
+    <input id="msgInput" class="chat-input" type="text" placeholder="Mensagem" oninput="handleTyping()" onkeydown="if(event.key==='Enter') handleSendOrAudioButton()">
+
+    <div id="chatRecBar" class="rec-bar">
+      <span id="chatRecDot" class="rec-dot"></span>
+      <span id="chatRecTime" class="rec-time">00:00 / 20:00</span>
+      <button id="btnPauseChatAudio" type="button" class="rec-mini-btn" onclick="togglePauseChatAudio()">⏸ Pausar</button>
+      <button type="button" class="rec-mini-btn" style="color:var(--danger)" onclick="cancelChatAudioRecording()">✖</button>
+    </div>
+
+    <button id="btnChatMic" type="button" class="tool-btn" onclick="startChatAudioRecording()" title="Gravar áudio (até 20 min)">🎤</button>
+    <button id="btnChatSend" type="button" class="send-btn" onclick="handleSendOrAudioButton()">➤</button>
   </div>
 
   <input type="file" id="inputPhotoVid" accept="image/*,video/*" style="display:none" onchange="handleMediaSelected(this)">
@@ -992,6 +1100,13 @@
         </div>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('avatarFile').click()">Trocar Foto</button>
         <input type="file" id="avatarFile" accept="image/*" style="display:none" onchange="changeAvatar(this)">
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Gmail da Conta</h4>
+          <p id="setProfileGmail">Não cadastrado</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="openGmailModal()">Editar Gmail</button>
       </div>
       <div class="setting-row">
         <div class="setting-text">
@@ -1152,6 +1267,7 @@
    ESTADO GLOBAL E PERSISTÊNCIA (localStorage + IndexedDB)
 ========================================================= */
 const STORAGE_KEY = 'ecozap_state_v1';
+const SESSION_INVITE_KEY = 'ecozap_pending_invite';
 const DB_NAME = 'ecozap_files_db';
 const DEFAULT_STICKERS = [
   { id: 'st_1', kind: 'sticker', emoji: '😂' },
@@ -1165,7 +1281,7 @@ const DEFAULT_STICKERS = [
 ];
 
 let state = {
-  user: null, // { name, handle, pass, avatar, termsAccepted }
+  user: null, // { name, handle, pass, gmail, avatar, termsAccepted }
   settings: {
     theme: 'light',
     chatBg: '',
@@ -1175,17 +1291,33 @@ let state = {
   },
   contacts: {}, // handle -> { handle, name, avatar, blocked, online, typing, lastSeen }
   groups: {},   // groupId -> { id, name, avatar, owner, mods: [], members: [], allowMembersWrite: true, restrictedMode: false, allowedMembers: [] }
-  messages: {}, // chatId -> [ { id, chatId, sender, senderName, type, text, mediaData, fileMeta, stickerData, timestamp, edited, read } ]
+  messages: {}, // chatId -> [ { id, chatId, sender, senderName, type, text, mediaData, audioData, durationSec, fileMeta, stickerData, timestamp, edited, read } ]
   unread: {},   // chatId -> number
   customStickers: [] // { id, kind: 'sticker'|'gif', dataUrl, audioUrl }
 };
 
+let authMode = 'login'; // 'login' | 'register'
 let idb = null;
 let peer = null;
 let connections = {}; // handle -> DataConnection
+let heartbeatTimer = null;
 let activeChatId = null; // handle (individual) ou groupId
 let activeDrawerTab = 'stickers';
 let pendingAddHandle = null;
+
+// Player único de áudio de chat / figurinha (clique único pausa/retoma)
+let activeAudioEl = null;
+let activeAudioKey = null;
+
+// Gravador de áudio do chat (até 20 minutos com pausar/retomar)
+const MAX_CHAT_AUDIO_SECONDS = 20 * 60; // 1200s
+let chatAudioRecorder = null;
+let chatAudioChunks = [];
+let chatAudioStream = null;
+let chatAudioSeconds = 0;
+let chatAudioTimer = null;
+let chatAudioPaused = false;
+let chatAudioCancelFlag = false;
 
 // Chamada WebRTC
 let currentMediaCall = null;
@@ -1266,9 +1398,18 @@ function loadState() {
   if (raw) {
     try {
       const parsed = JSON.parse(raw);
-      state = { ...state, ...parsed };
+      state = {
+        ...state,
+        ...parsed,
+        settings: { ...state.settings, ...(parsed.settings || {}) }
+      };
     } catch (e) {}
   }
+  // Garante início como offline e sem "digitando..." preso
+  Object.keys(state.contacts || {}).forEach(h => {
+    state.contacts[h].online = false;
+    state.contacts[h].typing = false;
+  });
 }
 
 function showToast(msg) {
@@ -1291,31 +1432,75 @@ function normalizeHandle(h) {
   return clean;
 }
 
+function isValidGmail(email) {
+  const clean = (email || '').trim().toLowerCase();
+  return /^[a-z0-9._%+-]+@gmail\.com$/.test(clean);
+}
+
 function handleToPeerId(handle) {
   return 'ecozap_' + handle.replace('@', '');
 }
 
+function isAndroidApk() {
+  return /wv|Android.*Version\/[\d.]+/i.test(navigator.userAgent) || window.location.protocol === 'file:';
+}
+
+function triggerApkNotification(title, body) {
+  if (!isAndroidApk()) return;
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'granted') {
+    try {
+      new Notification(title, { body, silent: false });
+    } catch (e) {}
+  }
+}
+
 /* =========================================================
-   1. CADASTRO, LOGIN E TERMOS DE USO
+   1. ENTRAR, CRIAR CONTA, GMAIL PÓS-LOGIN E TERMOS DE USO
 ========================================================= */
+function switchAuthMode(mode) {
+  authMode = mode;
+  const isRegister = mode === 'register';
+  document.getElementById('tabAuthLogin').classList.toggle('active', !isRegister);
+  document.getElementById('tabAuthRegister').classList.toggle('active', isRegister);
+  document.getElementById('registerNameGroup').style.display = isRegister ? 'block' : 'none';
+  document.getElementById('registerGmailGroup').style.display = isRegister ? 'block' : 'none';
+  document.getElementById('btnAuthSubmit').textContent = isRegister ? 'Criar Conta' : 'Entrar';
+}
+
 function handleAuthSubmit() {
-  const name = document.getElementById('authName').value.trim();
   const handle = normalizeHandle(document.getElementById('authHandle').value);
   const pass = document.getElementById('authPass').value.trim();
 
-  if (!name || handle.length < 2 || !pass) {
-    showToast('Preencha Nome, @ e Senha.');
+  if (handle.length < 2 || !pass) {
+    showToast('Preencha seu @ e a senha.');
     return;
   }
 
-  if (state.user && state.user.handle === handle) {
+  if (authMode === 'login') {
+    if (!state.user || state.user.handle !== handle) {
+      showToast('Conta não encontrada neste aparelho. Use "Criar Conta" ou confira seu @.');
+      return;
+    }
     if (state.user.pass !== pass) {
       showToast('Senha incorreta para este @.');
       return;
     }
-    state.user.name = name;
     saveState();
-    enterApp();
+    enterApp(true);
+    return;
+  }
+
+  // Modo Criar Conta: exige nome, @, senha e Gmail válido
+  const name = document.getElementById('authName').value.trim();
+  const gmail = document.getElementById('authGmail').value.trim().toLowerCase();
+
+  if (!name) {
+    showToast('Digite seu nome para criar a conta.');
+    return;
+  }
+  if (!isValidGmail(gmail)) {
+    showToast('Para criar conta é obrigatório informar um endereço @gmail.com válido.');
     return;
   }
 
@@ -1323,7 +1508,8 @@ function handleAuthSubmit() {
     name,
     handle,
     pass,
-    avatar: '',
+    gmail,
+    avatar: state.user?.handle === handle ? (state.user.avatar || '') : '',
     termsAccepted: false
   };
   saveState();
@@ -1337,10 +1523,61 @@ function confirmTerms() {
   }
   state.user.termsAccepted = true;
   saveState();
-  enterApp();
+  enterApp(false);
 }
 
-function enterApp() {
+function checkGmailAfterLogin() {
+  if (!state.user) return;
+  const currentGmail = (state.user.gmail || '').trim();
+  if (!currentGmail) {
+    openGmailModal(true);
+  }
+}
+
+function openGmailModal(isPostLoginPrompt = false) {
+  const existing = state.user?.gmail || '';
+  const box = document.getElementById('genericModalBox');
+  box.innerHTML = `
+    <div class="modal-title">${existing ? 'Atualizar Gmail' : 'Adicionar Gmail à Conta'}</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">
+      ${isPostLoginPrompt
+        ? 'Identificamos que sua conta ainda não tem Gmail salvo. Digite e confirme seu endereço @gmail.com:'
+        : 'Digite e confirme o endereço @gmail.com da sua conta:'}
+    </p>
+    <label class="field-label">Endereço Gmail</label>
+    <input id="modalGmailInput" class="input-ctrl" type="email" placeholder="exemplo@gmail.com" value="${escapeHtml(existing)}">
+    <label class="field-label">Confirmar Gmail</label>
+    <input id="modalGmailConfirm" class="input-ctrl" type="email" placeholder="Digite novamente o @gmail.com" value="${escapeHtml(existing)}">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Agora não</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmGmailModal()">Confirmar</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmGmailModal() {
+  const g1 = (document.getElementById('modalGmailInput').value || '').trim().toLowerCase();
+  const g2 = (document.getElementById('modalGmailConfirm').value || '').trim().toLowerCase();
+
+  if (!isValidGmail(g1)) {
+    showToast('Digite um endereço @gmail.com válido.');
+    return;
+  }
+  if (g1 !== g2) {
+    showToast('Os dois campos de Gmail precisam ser iguais.');
+    return;
+  }
+
+  state.user.gmail = g1;
+  saveState();
+  closeModal();
+  const gmailLabel = document.getElementById('setProfileGmail');
+  if (gmailLabel) gmailLabel.textContent = g1;
+  showToast('Gmail confirmado e salvo na conta!');
+}
+
+function enterApp(shouldCheckGmail = false) {
   applyThemeAndBg();
   updateFabAvatar();
   showScreen('screenHome');
@@ -1348,15 +1585,26 @@ function enterApp() {
   purgeExpiredMessages();
   setInterval(purgeExpiredMessages, 30000);
 
+  if (!pendingAddHandle) {
+    const savedInvite = sessionStorage.getItem(SESSION_INVITE_KEY);
+    if (savedInvite) pendingAddHandle = normalizeHandle(savedInvite);
+  }
+
   if (pendingAddHandle && pendingAddHandle !== state.user.handle) {
     addOrConnectContact(pendingAddHandle);
     pendingAddHandle = null;
+    sessionStorage.removeItem(SESSION_INVITE_KEY);
   }
+
   renderChatList();
+
+  if (shouldCheckGmail) {
+    checkGmailAfterLogin();
+  }
 }
 
 /* =========================================================
-   2. CONEXÃO P2P (PeerJS) E CONVITES
+   2. CONEXÃO P2P (PeerJS), HEARTBEAT E CONVITES
 ========================================================= */
 function initPeer() {
   if (!state.user || peer) return;
@@ -1368,6 +1616,7 @@ function initPeer() {
     Object.keys(state.contacts).forEach(h => {
       if (!state.contacts[h].blocked) connectToPeer(h);
     });
+    startHeartbeat();
   });
 
   peer.on('disconnected', () => {
@@ -1375,11 +1624,7 @@ function initPeer() {
     try { peer.reconnect(); } catch (e) {}
   });
 
-  peer.on('error', (err) => {
-    if (err.type === 'peer-unavailable') {
-      // Contato está offline no momento
-    }
-  });
+  peer.on('error', () => {});
 
   peer.on('connection', (conn) => {
     setupDataConnection(conn);
@@ -1395,6 +1640,27 @@ function initPeer() {
     incomingOfferMeta = mediaCall.metadata || { isVideo: false, name: callerHandle };
     openIncomingCallUI(callerHandle, incomingOfferMeta);
   });
+}
+
+function startHeartbeat() {
+  clearInterval(heartbeatTimer);
+  heartbeatTimer = setInterval(() => {
+    if (!peer || !peer.open) return;
+    Object.keys(state.contacts).forEach(h => {
+      if (state.contacts[h]?.blocked) return;
+      const conn = connections[h];
+      if (conn && conn.open) {
+        try { conn.send({ type: 'PING' }); } catch (e) {}
+      } else {
+        if (state.contacts[h]?.online) {
+          state.contacts[h].online = false;
+          renderChatList();
+          if (activeChatId === h) updateChatHeader();
+        }
+        connectToPeer(h);
+      }
+    });
+  }, 15000);
 }
 
 function connectToPeer(handle) {
@@ -1426,7 +1692,6 @@ function setupDataConnection(conn, knownHandle = '') {
     renderChatList();
     if (activeChatId === remoteHandle) updateChatHeader();
 
-    // Envia perfil atual
     sendP2P(remoteHandle, {
       type: 'PROFILE_SYNC',
       user: {
@@ -1444,6 +1709,7 @@ function setupDataConnection(conn, knownHandle = '') {
   conn.on('close', () => {
     if (state.contacts[remoteHandle]) {
       state.contacts[remoteHandle].online = false;
+      state.contacts[remoteHandle].typing = false;
       renderChatList();
       if (activeChatId === remoteHandle) updateChatHeader();
     }
@@ -1476,6 +1742,25 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (!pkt || !pkt.type) return;
   if (state.contacts[fromHandle]?.blocked) return;
 
+  if (pkt.type === 'PING') {
+    if (state.contacts[fromHandle] && !state.contacts[fromHandle].online) {
+      state.contacts[fromHandle].online = true;
+      renderChatList();
+      if (activeChatId === fromHandle) updateChatHeader();
+    }
+    sendP2P(fromHandle, { type: 'PONG' });
+    return;
+  }
+
+  if (pkt.type === 'PONG') {
+    if (state.contacts[fromHandle] && !state.contacts[fromHandle].online) {
+      state.contacts[fromHandle].online = true;
+      renderChatList();
+      if (activeChatId === fromHandle) updateChatHeader();
+    }
+    return;
+  }
+
   if (pkt.type === 'PROFILE_SYNC') {
     if (!state.contacts[fromHandle]) {
       state.contacts[fromHandle] = { handle: fromHandle, name: pkt.user.name, avatar: pkt.user.avatar || '', blocked: false, online: true };
@@ -1502,16 +1787,17 @@ function handleIncomingPacket(fromHandle, pkt) {
     const msg = pkt.msg;
     const chatId = msg.isGroup ? msg.chatId : fromHandle;
 
-    // Se sou dono de grupo, retransmito para os outros membros
     if (msg.isGroup && state.groups[chatId]?.owner === state.user.handle) {
       if (!canUserWriteInGroup(state.groups[chatId], fromHandle)) return;
       broadcastGroupPacket(chatId, pkt, fromHandle);
     }
 
-    appendMessageLocal(chatId, { ...msg, chatId });
+    appendMessageLocal(chatId, { ...msg, chatId, timestamp: msg.timestamp || Date.now() });
 
     if (activeChatId !== chatId) {
       state.unread[chatId] = (state.unread[chatId] || 0) + 1;
+      const senderLabel = msg.senderName || fromHandle;
+      triggerApkNotification('EcoZap • ' + senderLabel, formatMsgPreview(msg) || 'Nova mensagem');
     } else if (!state.settings.ghostMode && !msg.isGroup) {
       sendP2P(fromHandle, { type: 'READ_ACK', chatId: state.user.handle });
     }
@@ -1789,7 +2075,7 @@ function renderChatList() {
       name: c.name,
       sub: c.handle,
       avatar: c.avatar,
-      online: c.online,
+      online: !!c.online,
       lastTime: last ? last.timestamp : 0,
       preview: formatMsgPreview(last),
       unread: state.unread[c.handle] || 0
@@ -1853,6 +2139,7 @@ function formatMsgPreview(msg) {
   if (msg.type === 'text') return msg.text;
   if (msg.type === 'image') return '📷 Foto';
   if (msg.type === 'video') return '🎥 Vídeo';
+  if (msg.type === 'audio') return '🎤 Áudio';
   if (msg.type === 'sticker') return '🏷️ Figurinha';
   if (msg.type === 'gif') return '🎞️ GIF';
   if (msg.type === 'file') return '📄 ' + (msg.fileMeta?.name || 'Arquivo');
@@ -1860,7 +2147,7 @@ function formatMsgPreview(msg) {
 }
 
 /* =========================================================
-   5. TELA DE CHAT, MÍDIA, LINKS AZUIS, ARQUIVOS 1GB E AÇÕES
+   5. TELA DE CHAT, ÁUDIO (20 MIN + PAUSA), MÍDIA E ARQUIVOS 1GB
 ========================================================= */
 function openChat(chatId) {
   activeChatId = chatId;
@@ -1885,6 +2172,10 @@ function openChat(chatId) {
 }
 
 function closeChat() {
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    cancelChatAudioRecording();
+  }
+  stopActiveAudio();
   activeChatId = null;
   document.getElementById('stickerDrawer').classList.remove('open');
   showScreen('screenHome');
@@ -1906,9 +2197,9 @@ function updateChatHeader() {
       ? `<img src="${grp.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
       : escapeHtml(grp.name[0].toUpperCase());
   } else {
-    const c = state.contacts[activeChatId] || { name: activeChatId, handle: activeChatId };
+    const c = state.contacts[activeChatId] || { name: activeChatId, handle: activeChatId, online: false };
     titleEl.textContent = c.name;
-    subEl.textContent = c.typing ? 'digitando...' : (c.online ? 'online' : c.handle);
+    subEl.textContent = c.typing ? 'digitando...' : (c.online ? 'online' : 'offline • ' + c.handle);
     avEl.innerHTML = c.avatar
       ? `<img src="${c.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
       : escapeHtml(c.name[0].toUpperCase());
@@ -1958,6 +2249,7 @@ function blockCurrentContact() {
   const c = state.contacts[activeChatId];
   if (!c) return;
   c.blocked = true;
+  c.online = false;
   if (connections[activeChatId]) {
     try { connections[activeChatId].close(); } catch (e) {}
   }
@@ -2067,6 +2359,7 @@ function handleTyping() {
 function appendMessageLocal(chatId, msg) {
   state.messages[chatId] = state.messages[chatId] || [];
   state.messages[chatId].push(msg);
+  state.messages[chatId].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 }
 
 function dispatchChatMessage(msg) {
@@ -2089,6 +2382,14 @@ function dispatchChatMessage(msg) {
   }
 }
 
+function handleSendOrAudioButton() {
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    finishChatAudioRecording();
+    return;
+  }
+  sendTextMessage();
+}
+
 function sendTextMessage() {
   const input = document.getElementById('msgInput');
   const text = input.value.trim();
@@ -2101,6 +2402,190 @@ function sendTextMessage() {
   });
 }
 
+/* Gravação de Áudio no Chat (até 20 minutos com pausar/retomar) */
+function formatDurationMMSS(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+function updateChatRecUI() {
+  const timeEl = document.getElementById('chatRecTime');
+  const pauseBtn = document.getElementById('btnPauseChatAudio');
+  const dotEl = document.getElementById('chatRecDot');
+  if (!timeEl || !pauseBtn || !dotEl) return;
+
+  timeEl.textContent = `${formatDurationMMSS(chatAudioSeconds)} / 20:00`;
+  pauseBtn.textContent = chatAudioPaused ? '▶ Retomar' : '⏸ Pausar';
+  dotEl.style.opacity = chatAudioPaused ? '0.35' : '1';
+}
+
+function resetChatAudioUI() {
+  clearInterval(chatAudioTimer);
+  chatAudioTimer = null;
+  chatAudioSeconds = 0;
+  chatAudioPaused = false;
+  document.getElementById('chatRecBar').classList.remove('active');
+  document.getElementById('msgInput').style.display = 'block';
+  document.getElementById('btnChatMic').style.display = 'inline-block';
+}
+
+async function startChatAudioRecording() {
+  if (!activeChatId) return;
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') return;
+
+  stopActiveAudio();
+
+  try {
+    chatAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chatAudioChunks = [];
+    chatAudioSeconds = 0;
+    chatAudioPaused = false;
+    chatAudioCancelFlag = false;
+
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? 'audio/webm;codecs=opus'
+      : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+
+    chatAudioRecorder = mimeType
+      ? new MediaRecorder(chatAudioStream, { mimeType })
+      : new MediaRecorder(chatAudioStream);
+
+    chatAudioRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0 && !chatAudioCancelFlag) {
+        chatAudioChunks.push(e.data);
+      }
+    };
+
+    chatAudioRecorder.onstop = () => {
+      if (chatAudioStream) {
+        chatAudioStream.getTracks().forEach(t => t.stop());
+        chatAudioStream = null;
+      }
+
+      const shouldSend = !chatAudioCancelFlag && chatAudioChunks.length > 0;
+      const finalDuration = chatAudioSeconds;
+      const blobType = chatAudioRecorder?.mimeType || 'audio/webm';
+      const chunksCopy = [...chatAudioChunks];
+      chatAudioChunks = [];
+      resetChatAudioUI();
+
+      if (!shouldSend || !activeChatId) return;
+
+      const blob = new Blob(chunksCopy, { type: blobType });
+      const reader = new FileReader();
+      reader.onload = () => {
+        dispatchChatMessage({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: 'audio',
+          audioData: reader.result,
+          durationSec: finalDuration
+        });
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    document.getElementById('msgInput').style.display = 'none';
+    document.getElementById('btnChatMic').style.display = 'none';
+    document.getElementById('chatRecBar').classList.add('active');
+    updateChatRecUI();
+
+    chatAudioRecorder.start(1000);
+    chatAudioTimer = setInterval(() => {
+      if (!chatAudioPaused && chatAudioRecorder && chatAudioRecorder.state === 'recording') {
+        chatAudioSeconds += 1;
+        updateChatRecUI();
+        if (chatAudioSeconds >= MAX_CHAT_AUDIO_SECONDS) {
+          finishChatAudioRecording();
+        }
+      }
+    }, 1000);
+  } catch (e) {
+    resetChatAudioUI();
+    showToast('Não foi possível acessar o microfone.');
+  }
+}
+
+function togglePauseChatAudio() {
+  if (!chatAudioRecorder) return;
+  if (chatAudioRecorder.state === 'recording' && typeof chatAudioRecorder.pause === 'function') {
+    chatAudioRecorder.pause();
+    chatAudioPaused = true;
+    updateChatRecUI();
+  } else if (chatAudioRecorder.state === 'paused' && typeof chatAudioRecorder.resume === 'function') {
+    chatAudioRecorder.resume();
+    chatAudioPaused = false;
+    updateChatRecUI();
+  }
+}
+
+function finishChatAudioRecording() {
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    chatAudioCancelFlag = false;
+    chatAudioRecorder.stop();
+  }
+}
+
+function cancelChatAudioRecording() {
+  chatAudioCancelFlag = true;
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    chatAudioRecorder.stop();
+  } else {
+    if (chatAudioStream) {
+      chatAudioStream.getTracks().forEach(t => t.stop());
+      chatAudioStream = null;
+    }
+    resetChatAudioUI();
+  }
+  showToast('Gravação cancelada.');
+}
+
+/* Reprodução única com clique único para pausar e retomar */
+function stopActiveAudio() {
+  if (activeAudioEl) {
+    try { activeAudioEl.pause(); } catch (e) {}
+    activeAudioEl = null;
+    activeAudioKey = null;
+  }
+}
+
+function togglePlayAudioByKey(key, audioSrc) {
+  if (!audioSrc) return;
+
+  if (activeAudioEl && activeAudioKey === key) {
+    if (!activeAudioEl.paused) {
+      activeAudioEl.pause();
+      showToast('Áudio pausado');
+    } else {
+      activeAudioEl.play().catch(() => {});
+      showToast('Áudio retomado');
+    }
+    if (activeChatId) renderMessages();
+    return;
+  }
+
+  stopActiveAudio();
+  activeAudioKey = key;
+  activeAudioEl = new Audio(audioSrc);
+  activeAudioEl.onended = () => {
+    if (activeAudioKey === key) {
+      activeAudioEl = null;
+      activeAudioKey = null;
+      if (activeChatId) renderMessages();
+    }
+  };
+  activeAudioEl.play().catch(() => {});
+  if (activeChatId) renderMessages();
+}
+
+function toggleChatAudioMsg(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg || !msg.audioData) return;
+  togglePlayAudioByKey('msg_' + msgId, msg.audioData);
+}
+
 function linkifyText(raw) {
   const escaped = escapeHtml(raw);
   const urlRegex = /(https?:\/\/[^\s<]+)/g;
@@ -2111,7 +2596,7 @@ function linkifyText(raw) {
 
 function renderMessages() {
   const area = document.getElementById('messagesArea');
-  const list = state.messages[activeChatId] || [];
+  const list = [...(state.messages[activeChatId] || [])].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
   const isGroup = !!state.groups[activeChatId];
 
   area.innerHTML = list.map(m => {
@@ -2122,6 +2607,20 @@ function renderMessages() {
     let contentHtml = '';
     if (m.type === 'text') {
       contentHtml = `<div>${linkifyText(m.text)}</div>`;
+    } else if (m.type === 'audio') {
+      const key = 'msg_' + m.id;
+      const isPlayingThis = activeAudioEl && activeAudioKey === key && !activeAudioEl.paused;
+      const icon = isPlayingThis ? '⏸' : '▶';
+      const dur = formatDurationMMSS(m.durationSec || 0);
+      contentHtml = `
+        <div class="audio-bubble-btn" onclick="toggleChatAudioMsg('${m.id}')">
+          <div class="audio-bubble-icon">${icon}</div>
+          <div>
+            <div style="font-size:13px;font-weight:700">${isPlayingThis ? 'Pausar áudio' : 'Ouvir áudio'}</div>
+            <div style="font-size:11px;color:var(--text-secondary)">${dur} • Toque para pausar/voltar</div>
+          </div>
+        </div>
+      `;
     } else if (m.type === 'image') {
       contentHtml = `<img class="msg-media-img" src="${m.mediaData}">`;
     } else if (m.type === 'video') {
@@ -2334,7 +2833,7 @@ function sendStickerFromDrawer(stId) {
   if (!found || !activeChatId) return;
 
   if (found.audioUrl) {
-    new Audio(found.audioUrl).play().catch(() => {});
+    togglePlayAudioByKey('st_' + found.id, found.audioUrl);
   }
 
   dispatchChatMessage({
@@ -2355,7 +2854,7 @@ function playStickerAudio(msgId) {
   const list = state.messages[activeChatId] || [];
   const msg = list.find(m => m.id === msgId);
   if (msg?.stickerData?.audioUrl) {
-    new Audio(msg.stickerData.audioUrl).play().catch(() => {});
+    togglePlayAudioByKey('sticker_msg_' + msgId, msg.stickerData.audioUrl);
   }
 }
 
@@ -2496,7 +2995,6 @@ async function handleLargeFileSelected(input) {
   if (isGroup) broadcastGroupPacket(activeChatId, startPkt);
   else sendP2P(activeChatId, startPkt);
 
-  // Envia em blocos de 64 KB para não travar a RAM
   const CHUNK_SIZE = 64 * 1024;
   let offset = 0;
 
@@ -2606,6 +3104,7 @@ function openIncomingCallUI(callerHandle, meta) {
   document.getElementById('activeCallBtns').style.display = 'none';
   renderCallAvatarFallback(c);
   document.getElementById('callOverlay').classList.add('open');
+  triggerApkNotification('EcoZap • Chamada', (c.name || callerHandle) + ' está chamando');
 }
 
 async function acceptIncomingCall() {
@@ -2801,6 +3300,7 @@ function cleanupCallUI() {
 function openSettings() {
   document.getElementById('setProfileName').textContent = state.user.name;
   document.getElementById('setProfileHandle').textContent = state.user.handle;
+  document.getElementById('setProfileGmail').textContent = state.user.gmail || 'Não cadastrado';
   document.getElementById('inviteLinkPreview').textContent = buildInviteUrl();
   document.getElementById('themeSelect').value = state.settings.theme;
   document.getElementById('ghostModeCheck').checked = !!state.settings.ghostMode;
@@ -3101,6 +3601,21 @@ function closeModal() {
   document.getElementById('genericModal').classList.remove('open');
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && state.user) {
+    if (!peer) {
+      initPeer();
+    } else {
+      if (peer.disconnected) {
+        try { peer.reconnect(); } catch (e) {}
+      }
+      Object.keys(state.contacts).forEach(h => {
+        if (!state.contacts[h].blocked) connectToPeer(h);
+      });
+    }
+  }
+});
+
 /* =========================================================
    INICIALIZAÇÃO
 ========================================================= */
@@ -3111,17 +3626,23 @@ window.addEventListener('DOMContentLoaded', async () => {
   const params = new URLSearchParams(window.location.search);
   const addParam = params.get('add');
   if (addParam) {
-    pendingAddHandle = normalizeHandle(addParam);
+    const norm = normalizeHandle(addParam);
+    pendingAddHandle = norm;
+    sessionStorage.setItem(SESSION_INVITE_KEY, norm);
     window.history.replaceState({}, '', window.location.pathname);
+  } else {
+    const savedInvite = sessionStorage.getItem(SESSION_INVITE_KEY);
+    if (savedInvite) pendingAddHandle = normalizeHandle(savedInvite);
   }
 
   if (state.user) {
     if (!state.user.termsAccepted) {
       showScreen('screenTerms');
     } else {
-      enterApp();
+      enterApp(false);
     }
   } else {
+    switchAuthMode('login');
     showScreen('screenAuth');
   }
 });
