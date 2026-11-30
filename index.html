@@ -628,11 +628,12 @@
     display: none;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding: 6px 10px;
+    gap: 5px;
+    padding: 6px 8px;
     border-radius: 22px;
     background: var(--input-box);
     border: 1px solid var(--border-color);
+    overflow-x: auto;
   }
   .rec-bar.active {
     display: flex;
@@ -645,7 +646,7 @@
     flex-shrink: 0;
   }
   .rec-time {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text-primary);
     white-space: nowrap;
@@ -653,8 +654,8 @@
   .rec-mini-btn {
     border: none;
     border-radius: 14px;
-    padding: 5px 9px;
-    font-size: 11.5px;
+    padding: 5px 8px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
     background: var(--bg-surface);
@@ -1073,6 +1074,7 @@
       <span id="chatRecTime" class="rec-time">00:00 / 20:00</span>
       <button id="btnPauseChatAudio" type="button" class="rec-mini-btn" onclick="togglePauseChatAudio()">⏸ Pausar</button>
       <button type="button" class="rec-mini-btn" style="color:var(--danger)" onclick="cancelChatAudioRecording()">✖</button>
+      <button type="button" class="rec-mini-btn" style="background:var(--accent);color:#fff" onclick="finishChatAudioRecording()">➤ Enviar</button>
     </div>
 
     <button id="btnChatMic" type="button" class="tool-btn" onclick="startChatAudioRecording()" title="Gravar áudio (até 20 min)">🎤</button>
@@ -1081,6 +1083,7 @@
 
   <input type="file" id="inputPhotoVid" accept="image/*,video/*" style="display:none" onchange="handleMediaSelected(this)">
   <input type="file" id="inputAnyFile" style="display:none" onchange="handleLargeFileSelected(this)">
+  <input type="file" id="inputAudioCapture" accept="audio/*" capture style="display:none" onchange="handleCapturedAudioFile(this)">
 </div>
 
 <!-- 4. TELA DE CONFIGURAÇÕES -->
@@ -1281,7 +1284,7 @@ const DEFAULT_STICKERS = [
 ];
 
 let state = {
-  user: null, // { name, handle, pass, gmail, avatar, termsAccepted }
+  user: null,
   settings: {
     theme: 'light',
     chatBg: '',
@@ -1289,19 +1292,19 @@ let state = {
     disappearMs: 0,
     mediaQuality: 'light'
   },
-  contacts: {}, // handle -> { handle, name, avatar, blocked, online, typing, lastSeen }
-  groups: {},   // groupId -> { id, name, avatar, owner, mods: [], members: [], allowMembersWrite: true, restrictedMode: false, allowedMembers: [] }
-  messages: {}, // chatId -> [ { id, chatId, sender, senderName, type, text, mediaData, audioData, durationSec, fileMeta, stickerData, timestamp, edited, read } ]
-  unread: {},   // chatId -> number
-  customStickers: [] // { id, kind: 'sticker'|'gif', dataUrl, audioUrl }
+  contacts: {},
+  groups: {},
+  messages: {},
+  unread: {},
+  customStickers: []
 };
 
-let authMode = 'login'; // 'login' | 'register'
+let authMode = 'login';
 let idb = null;
 let peer = null;
-let connections = {}; // handle -> DataConnection
+let connections = {};
 let heartbeatTimer = null;
-let activeChatId = null; // handle (individual) ou groupId
+let activeChatId = null;
 let activeDrawerTab = 'stickers';
 let pendingAddHandle = null;
 
@@ -1310,7 +1313,7 @@ let activeAudioEl = null;
 let activeAudioKey = null;
 
 // Gravador de áudio do chat (até 20 minutos com pausar/retomar)
-const MAX_CHAT_AUDIO_SECONDS = 20 * 60; // 1200s
+const MAX_CHAT_AUDIO_SECONDS = 20 * 60;
 let chatAudioRecorder = null;
 let chatAudioChunks = [];
 let chatAudioStream = null;
@@ -1337,7 +1340,7 @@ let recordedChunks = [];
 let recordedAudioDataUrl = '';
 
 // Controle de envio/recebimento de arquivos grandes (até 1 GB)
-const incomingFileBuffers = {}; // transferId -> { chunks: [], receivedBytes, meta, chatId, msgId }
+const incomingFileBuffers = {};
 
 function initIDB() {
   return new Promise((resolve) => {
@@ -1405,7 +1408,6 @@ function loadState() {
       };
     } catch (e) {}
   }
-  // Garante início como offline e sem "digitando..." preso
   Object.keys(state.contacts || {}).forEach(h => {
     state.contacts[h].online = false;
     state.contacts[h].typing = false;
@@ -1491,7 +1493,6 @@ function handleAuthSubmit() {
     return;
   }
 
-  // Modo Criar Conta: exige nome, @, senha e Gmail válido
   const name = document.getElementById('authName').value.trim();
   const gmail = document.getElementById('authGmail').value.trim().toLowerCase();
 
@@ -1880,7 +1881,6 @@ function handleIncomingPacket(fromHandle, pkt) {
     return;
   }
 
-  // Recebimento de arquivo em blocos (até 1 GB)
   if (pkt.type === 'FILE_START') {
     const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
     if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
@@ -2437,6 +2437,12 @@ async function startChatAudioRecording() {
 
   stopActiveAudio();
 
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+    showToast('Gravador interno indisponível; abrindo gravador do aparelho...');
+    document.getElementById('inputAudioCapture')?.click();
+    return;
+  }
+
   try {
     chatAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     chatAudioChunks = [];
@@ -2444,13 +2450,7 @@ async function startChatAudioRecording() {
     chatAudioPaused = false;
     chatAudioCancelFlag = false;
 
-    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-      ? 'audio/webm;codecs=opus'
-      : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
-
-    chatAudioRecorder = mimeType
-      ? new MediaRecorder(chatAudioStream, { mimeType })
-      : new MediaRecorder(chatAudioStream);
+    chatAudioRecorder = new MediaRecorder(chatAudioStream);
 
     chatAudioRecorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0 && !chatAudioCancelFlag) {
@@ -2465,10 +2465,11 @@ async function startChatAudioRecording() {
       }
 
       const shouldSend = !chatAudioCancelFlag && chatAudioChunks.length > 0;
-      const finalDuration = chatAudioSeconds;
+      const finalDuration = Math.max(1, chatAudioSeconds);
       const blobType = chatAudioRecorder?.mimeType || 'audio/webm';
       const chunksCopy = [...chatAudioChunks];
       chatAudioChunks = [];
+      chatAudioRecorder = null;
       resetChatAudioUI();
 
       if (!shouldSend || !activeChatId) return;
@@ -2491,7 +2492,7 @@ async function startChatAudioRecording() {
     document.getElementById('chatRecBar').classList.add('active');
     updateChatRecUI();
 
-    chatAudioRecorder.start(1000);
+    chatAudioRecorder.start();
     chatAudioTimer = setInterval(() => {
       if (!chatAudioPaused && chatAudioRecorder && chatAudioRecorder.state === 'recording') {
         chatAudioSeconds += 1;
@@ -2501,9 +2502,10 @@ async function startChatAudioRecording() {
         }
       }
     }, 1000);
-  } catch (e) {
+  } catch (err) {
     resetChatAudioUI();
-    showToast('Não foi possível acessar o microfone.');
+    showToast('Erro no microfone (' + (err?.name || 'permissão negada') + '). Usando gravador nativo...');
+    document.getElementById('inputAudioCapture')?.click();
   }
 }
 
@@ -2523,6 +2525,11 @@ function togglePauseChatAudio() {
 function finishChatAudioRecording() {
   if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
     chatAudioCancelFlag = false;
+    try {
+      if (typeof chatAudioRecorder.requestData === 'function') {
+        chatAudioRecorder.requestData();
+      }
+    } catch (e) {}
     chatAudioRecorder.stop();
   }
 }
@@ -2539,6 +2546,35 @@ function cancelChatAudioRecording() {
     resetChatAudioUI();
   }
   showToast('Gravação cancelada.');
+}
+
+function handleCapturedAudioFile(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file || !activeChatId) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const audioData = reader.result;
+    const tempAudio = new Audio(audioData);
+    let sent = false;
+
+    const sendCaptured = (dur) => {
+      if (sent || !activeChatId) return;
+      sent = true;
+      dispatchChatMessage({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'audio',
+        audioData,
+        durationSec: Math.max(1, Math.round(dur || 1))
+      });
+    };
+
+    tempAudio.onloadedmetadata = () => sendCaptured(tempAudio.duration);
+    tempAudio.onerror = () => sendCaptured(1);
+    setTimeout(() => sendCaptured(1), 600);
+  };
+  reader.readAsDataURL(file);
 }
 
 /* Reprodução única com clique único para pausar e retomar */
@@ -2887,12 +2923,13 @@ function downloadStickerFromChat(msgId) {
 }
 
 /* =========================================================
-   7. ENVIO DE FOTOS, VÍDEOS E ARQUIVOS ATÉ 1 GB
+   7. ENVIO DE FOTOS, VÍDEOS, ÁUDIO NATIVO E ARQUIVOS ATÉ 1 GB
 ========================================================= */
 function openAttachMenu() {
   document.getElementById('genericModalBox').innerHTML = `
     <div class="modal-title">Enviar Mídia ou Arquivo</div>
     <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputPhotoVid').click()">🖼️ Foto ou Vídeo da Galeria</button>
+    <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputAudioCapture').click()">🎙️ Gravar Áudio do Aparelho</button>
     <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputAnyFile').click()">📁 Arquivo (Máximo 1 GB)</button>
     <button class="btn btn-secondary" style="width:100%" onclick="closeModal()">Cancelar</button>
   `;
@@ -2952,7 +2989,7 @@ async function handleLargeFileSelected(input) {
   input.value = '';
   if (!file || !activeChatId) return;
 
-  const MAX_BYTES = 1024 * 1024 * 1024; // 1 GB
+  const MAX_BYTES = 1024 * 1024 * 1024;
   if (file.size > MAX_BYTES) {
     showToast('O tamanho máximo permitido é 1 GB.');
     return;
