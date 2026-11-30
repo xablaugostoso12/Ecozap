@@ -2474,6 +2474,17 @@ async function startChatAudioRecording() {
 
   stopActiveAudio();
 
+  // Força abrir a interface do microfone na mesma hora do clique
+  chatAudioChunks = [];
+  chatAudioSeconds = 0;
+  chatAudioPaused = false;
+  chatAudioCancelFlag = false;
+
+  document.getElementById('msgInput').style.display = 'none';
+  document.getElementById('btnChatMic').style.display = 'none';
+  document.getElementById('chatRecBar').classList.add('active');
+  updateChatRecUI();
+
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
     openNativeAudioFallbackModal();
     return;
@@ -2481,11 +2492,6 @@ async function startChatAudioRecording() {
 
   try {
     chatAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    chatAudioChunks = [];
-    chatAudioSeconds = 0;
-    chatAudioPaused = false;
-    chatAudioCancelFlag = false;
-
     chatAudioRecorder = new MediaRecorder(chatAudioStream);
 
     chatAudioRecorder.ondataavailable = (e) => {
@@ -2523,12 +2529,8 @@ async function startChatAudioRecording() {
       reader.readAsDataURL(blob);
     };
 
-    document.getElementById('msgInput').style.display = 'none';
-    document.getElementById('btnChatMic').style.display = 'none';
-    document.getElementById('chatRecBar').classList.add('active');
-    updateChatRecUI();
-
     chatAudioRecorder.start();
+    clearInterval(chatAudioTimer);
     chatAudioTimer = setInterval(() => {
       if (!chatAudioPaused && chatAudioRecorder && chatAudioRecorder.state === 'recording') {
         chatAudioSeconds += 1;
@@ -2539,7 +2541,6 @@ async function startChatAudioRecording() {
       }
     }, 1000);
   } catch (err) {
-    resetChatAudioUI();
     openNativeAudioFallbackModal();
   }
 }
@@ -2587,6 +2588,7 @@ function handleCapturedAudioFile(input) {
   const file = input.files && input.files[0];
   input.value = '';
   closeModal();
+  resetChatAudioUI();
   if (!file || !activeChatId) return;
 
   const reader = new FileReader();
