@@ -467,12 +467,13 @@
     background-color: var(--chat-bg);
     background-size: cover;
     background-position: center;
+    background-repeat: no-repeat;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
   body.dark-theme .messages-area {
-    background-color: #000000 !important;
+    background-color: #000000;
   }
 
   .msg-row {
@@ -870,10 +871,39 @@
     display: none;
     flex-direction: column;
     justify-content: space-between;
-    padding: 24px 16px;
+    padding: 20px 16px 24px;
   }
   .call-overlay.open {
     display: flex;
+  }
+  .call-top-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding-right: 44px;
+    padding-left: 44px;
+  }
+  .call-fullscreen-btn {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+  }
+  .call-fullscreen-btn:active {
+    background: rgba(255,255,255,0.24);
   }
   .call-stage {
     flex: 1;
@@ -1244,9 +1274,12 @@
 
 <!-- OVERLAY DE CHAMADA (ÁUDIO / VÍDEO) -->
 <div id="callOverlay" class="call-overlay">
-  <div style="text-align:center">
-    <div id="callPeerName" style="font-size:20px;font-weight:700">Contato</div>
-    <div id="callStatusText" style="font-size:13px;color:#8696A0;margin-top:4px">Chamando...</div>
+  <div class="call-top-bar">
+    <div style="text-align:center">
+      <div id="callPeerName" style="font-size:20px;font-weight:700">Contato</div>
+      <div id="callStatusText" style="font-size:13px;color:#8696A0;margin-top:4px">Chamando...</div>
+    </div>
+    <button id="btnCallFullscreen" type="button" class="call-fullscreen-btn" onclick="toggleCallFullscreen()" title="Tela cheia">⛶</button>
   </div>
 
   <div class="call-stage">
@@ -1328,7 +1361,7 @@ let chatAudioPaused = false;
 let chatAudioCancelFlag = false;
 let lastMicTouchTs = 0;
 
-// Chamada WebRTC
+// Chamada WebRTC + Pop-up (Picture-in-Picture) + Tela cheia
 let currentMediaCall = null;
 let localStream = null;
 let isVideoCall = false;
@@ -1339,6 +1372,12 @@ let speakerBoosted = false;
 let audioCtx = null;
 let gainNode = null;
 let incomingOfferMeta = null;
+let callActiveOrIncoming = false;
+let pendingPipRetry = false;
+let pipCanvas = null;
+let pipCanvasTimer = null;
+let pipVideoEl = null;
+let pipStream = null;
 
 // Gravação de áudio para figurinha/GIF
 let mediaRecorder = null;
@@ -2167,6 +2206,7 @@ function openChat(chatId) {
   document.getElementById('chatDropdown').classList.remove('open');
   document.getElementById('stickerDrawer').classList.remove('open');
 
+  applyThemeAndBg();
   updateChatHeader();
   applyGroupWritePermissions();
   renderMessages();
@@ -2474,7 +2514,6 @@ async function startChatAudioRecording() {
 
   stopActiveAudio();
 
-  // Força abrir a interface do microfone na mesma hora do clique
   chatAudioChunks = [];
   chatAudioSeconds = 0;
   chatAudioPaused = false;
@@ -3126,8 +3165,132 @@ async function downloadChatFile(fileId, fileName) {
 }
 
 /* =========================================================
-   8. CHAMADAS DE ÁUDIO E VÍDEO (EXCLUSIVO INDIVIDUAL + VIVA-VOZ)
+   8. CHAMADAS DE ÁUDIO E VÍDEO + POP-UP (PiP) + TELA CHEIA
 ========================================================= */
+function ensureVoiceCallPipSource(peerLabel) {
+  if (!pipCanvas) {
+    pipCanvas = document.createElement('canvas');
+    pipCanvas.width = 360;
+    pipCanvas.height = 360;
+  }
+  const ctx = pipCanvas.getContext('2d');
+
+  const drawFrame = () => {
+    if (!ctx || !callActiveOrIncoming) return;
+    ctx.fillStyle = '#0B141A';
+    ctx.fillRect(0, 0, pipCanvas.width, pipCanvas.height);
+
+    ctx.fillStyle = '#00A884';
+    ctx.beginPath();
+    ctx.arc(180, 145, 52, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const initial = (peerLabel || 'E').replace(/^@/, '')[0]?.toUpperCase() || 'E';
+    ctx.fillText(initial, 180, 147);
+
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(peerLabel || 'EcoZap', 180, 232);
+
+    ctx.fillStyle = '#8696A0';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(document.getElementById('callStatusText')?.textContent || 'Chamada EcoZap', 180, 266);
+  };
+
+  drawFrame();
+  clearInterval(pipCanvasTimer);
+  pipCanvasTimer = setInterval(drawFrame, 500);
+
+  if (!pipVideoEl) {
+    pipVideoEl = document.createElement('video');
+    pipVideoEl.muted = true;
+    pipVideoEl.playsInline = true;
+    pipVideoEl.autoplay = true;
+    pipVideoEl.style.position = 'fixed';
+    pipVideoEl.style.width = '1px';
+    pipVideoEl.style.height = '1px';
+    pipVideoEl.style.opacity = '0.01';
+    pipVideoEl.style.pointerEvents = 'none';
+    pipVideoEl.style.bottom = '0';
+    pipVideoEl.style.right = '0';
+    document.body.appendChild(pipVideoEl);
+  }
+
+  try {
+    if (typeof pipCanvas.captureStream === 'function') {
+      pipStream = pipCanvas.captureStream(10);
+      pipVideoEl.srcObject = pipStream;
+      pipVideoEl.play().catch(() => {});
+    }
+  } catch (e) {}
+
+  return pipVideoEl;
+}
+
+function stopVoiceCallPipSource() {
+  clearInterval(pipCanvasTimer);
+  pipCanvasTimer = null;
+  if (pipStream) {
+    try { pipStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    pipStream = null;
+  }
+  if (pipVideoEl) {
+    try { pipVideoEl.pause(); pipVideoEl.srcObject = null; } catch (e) {}
+  }
+}
+
+async function openCallPopup(peerLabel = '') {
+  if (!callActiveOrIncoming || !document.pictureInPictureEnabled) return false;
+
+  const remoteVid = document.getElementById('remoteVideo');
+  let targetVideo = null;
+
+  if (isVideoCall && remoteVid && remoteVid.srcObject) {
+    targetVideo = remoteVid;
+  } else {
+    targetVideo = ensureVoiceCallPipSource(peerLabel || document.getElementById('callPeerName')?.textContent || 'EcoZap');
+  }
+
+  if (!targetVideo) return false;
+
+  try {
+    if (document.pictureInPictureElement && document.pictureInPictureElement !== targetVideo) {
+      await document.exitPictureInPicture().catch(() => {});
+    }
+    if (!document.pictureInPictureElement) {
+      if (targetVideo.readyState === 0) {
+        await new Promise((resolve) => {
+          targetVideo.addEventListener('loadedmetadata', resolve, { once: true });
+          setTimeout(resolve, 400);
+        });
+      }
+      await targetVideo.requestPictureInPicture();
+    }
+    pendingPipRetry = false;
+    return true;
+  } catch (e) {
+    pendingPipRetry = true;
+    return false;
+  }
+}
+
+async function toggleCallFullscreen() {
+  const overlay = document.getElementById('callOverlay');
+  if (!overlay) return;
+  try {
+    if (!document.fullscreenElement && overlay.requestFullscreen) {
+      await overlay.requestFullscreen();
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      await document.exitFullscreen();
+    }
+  } catch (e) {
+    showToast('Tela cheia bloqueada neste visualizador.');
+  }
+}
+
 async function startCall(withVideo) {
   if (!activeChatId || state.groups[activeChatId]) return;
   const target = state.contacts[activeChatId];
@@ -3138,6 +3301,7 @@ async function startCall(withVideo) {
   remoteCamEnabled = withVideo;
   micMuted = false;
   speakerBoosted = false;
+  callActiveOrIncoming = true;
 
   try {
     localStream = await navigator.mediaDevices.getUserMedia({
@@ -3145,11 +3309,14 @@ async function startCall(withVideo) {
       video: withVideo ? { facingMode: 'user' } : false
     });
   } catch (e) {
+    callActiveOrIncoming = false;
     showToast('Permita acesso ao microfone/câmera para ligar.');
     return;
   }
 
   openActiveCallUI(target.name, 'Chamando...');
+  openCallPopup(target.name);
+
   const call = peer.call(handleToPeerId(activeChatId), localStream, {
     metadata: {
       isVideo: withVideo,
@@ -3172,6 +3339,7 @@ function openIncomingCallUI(callerHandle, meta) {
   isVideoCall = !!meta.isVideo;
   camEnabled = isVideoCall;
   remoteCamEnabled = isVideoCall;
+  callActiveOrIncoming = true;
 
   document.getElementById('callPeerName').textContent = c.name;
   document.getElementById('callStatusText').textContent = isVideoCall ? 'Videochamada recebida...' : 'Chamada de voz recebida...';
@@ -3179,6 +3347,7 @@ function openIncomingCallUI(callerHandle, meta) {
   document.getElementById('activeCallBtns').style.display = 'none';
   renderCallAvatarFallback(c);
   document.getElementById('callOverlay').classList.add('open');
+  openCallPopup(c.name);
   triggerApkNotification('EcoZap • Chamada', (c.name || callerHandle) + ' está chamando');
 }
 
@@ -3202,6 +3371,7 @@ async function acceptIncomingCall() {
   currentMediaCall.answer(localStream);
   bindMediaCallEvents(currentMediaCall);
   sendP2P(callerHandle, { type: 'CALL_CAM_STATE', camEnabled });
+  openCallPopup(c.name);
 }
 
 function rejectIncomingCall() {
@@ -3214,6 +3384,7 @@ function rejectIncomingCall() {
 }
 
 function openActiveCallUI(peerName, statusText) {
+  callActiveOrIncoming = true;
   document.getElementById('callPeerName').textContent = peerName;
   document.getElementById('callStatusText').textContent = statusText;
   document.getElementById('incomingCallBtns').style.display = 'none';
@@ -3243,6 +3414,7 @@ function bindMediaCallEvents(call) {
     remoteVid.srcObject = remoteStream;
     setupSpeakerGain(remoteStream);
     updateCallStageUI();
+    openCallPopup(document.getElementById('callPeerName')?.textContent || remoteHandle);
   });
 
   call.on('close', () => {
@@ -3354,6 +3526,17 @@ function endCall() {
 }
 
 function cleanupCallUI() {
+  callActiveOrIncoming = false;
+  pendingPipRetry = false;
+  stopVoiceCallPipSource();
+
+  if (document.pictureInPictureElement) {
+    document.exitPictureInPicture().catch(() => {});
+  }
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+
   if (localStream) {
     localStream.getTracks().forEach(t => t.stop());
     localStream = null;
@@ -3411,8 +3594,13 @@ function applyThemeAndBg() {
   const isDark = state.settings.theme === 'dark';
   document.body.classList.toggle('dark-theme', isDark);
   const area = document.getElementById('messagesArea');
-  if (!isDark && state.settings.chatBg) {
-    area.style.backgroundImage = `url(${state.settings.chatBg})`;
+  if (!area) return;
+
+  if (state.settings.chatBg) {
+    area.style.backgroundImage = `url("${state.settings.chatBg}")`;
+    area.style.backgroundSize = 'cover';
+    area.style.backgroundPosition = 'center';
+    area.style.backgroundRepeat = 'no-repeat';
   } else {
     area.style.backgroundImage = 'none';
   }
@@ -3445,7 +3633,7 @@ function changeChatBg(input) {
   const file = input.files[0];
   input.value = '';
   if (!file) return;
-  compressImageFile(file, 960, 0.72, (dataUrl) => {
+  compressImageFile(file, 720, 0.68, (dataUrl) => {
     state.settings.chatBg = dataUrl;
     saveState();
     applyThemeAndBg();
@@ -3676,18 +3864,31 @@ function closeModal() {
   document.getElementById('genericModal').classList.remove('open');
 }
 
+document.addEventListener('pointerdown', () => {
+  if (callActiveOrIncoming && pendingPipRetry) {
+    openCallPopup();
+  }
+}, { passive: true });
+
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && state.user) {
-    if (!peer) {
-      initPeer();
-    } else {
-      if (peer.disconnected) {
-        try { peer.reconnect(); } catch (e) {}
-      }
-      Object.keys(state.contacts).forEach(h => {
-        if (!state.contacts[h].blocked) connectToPeer(h);
-      });
+  if (document.visibilityState === 'visible') {
+    if (callActiveOrIncoming) {
+      openCallPopup();
     }
+    if (state.user) {
+      if (!peer) {
+        initPeer();
+      } else {
+        if (peer.disconnected) {
+          try { peer.reconnect(); } catch (e) {}
+        }
+        Object.keys(state.contacts).forEach(h => {
+          if (!state.contacts[h].blocked) connectToPeer(h);
+        });
+      }
+    }
+  } else if (callActiveOrIncoming) {
+    openCallPopup();
   }
 });
 
