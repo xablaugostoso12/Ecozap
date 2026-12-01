@@ -266,7 +266,7 @@
   .chat-list {
     flex: 1;
     overflow-y: auto;
-    padding-bottom: 84px;
+    padding-bottom: 132px;
     background: var(--bg-main);
   }
   .chat-item {
@@ -348,6 +348,101 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* BARRA INFERIOR DE NAVEGAÇÃO (CHAT | SOLICITAÇÕES | ESPAÇO PARA CONFIGURAÇÕES À DIREITA) */
+  .home-bottom-nav {
+    position: fixed;
+    left: 14px;
+    right: 84px;
+    bottom: 16px;
+    height: 54px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+    z-index: 19;
+  }
+  .home-nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    position: relative;
+  }
+  .home-nav-btn.active {
+    color: var(--accent);
+    background: rgba(0, 168, 132, 0.12);
+  }
+  .req-badge {
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .requests-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 132px;
+    background: var(--bg-main);
+    display: none;
+  }
+  .requests-panel.active {
+    display: block;
+  }
+  .req-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    margin-bottom: 10px;
+  }
+  .req-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .req-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .req-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .req-actions {
+    display: flex;
+    gap: 6px;
     flex-shrink: 0;
   }
 
@@ -1065,6 +1160,27 @@
 
   <div id="chatList" class="chat-list"></div>
 
+  <div id="requestsPanel" class="requests-panel">
+    <div class="section-title">Solicitações Recebidas</div>
+    <div id="receivedRequestsList"></div>
+
+    <div class="section-title" style="margin-top:16px">Solicitações Enviadas</div>
+    <div id="sentRequestsList"></div>
+  </div>
+
+  <!-- Barra inferior: Chat à esquerda | Solicitações no meio | Espaço à direita para Configurações -->
+  <div class="home-bottom-nav">
+    <button id="navBtnChat" type="button" class="home-nav-btn active" onclick="switchHomeTab('chat')">
+      <span>💬</span>
+      <span>Chat</span>
+    </button>
+    <button id="navBtnRequests" type="button" class="home-nav-btn" onclick="switchHomeTab('requests')">
+      <span>📩</span>
+      <span>Solicitações</span>
+      <span id="reqBadgeCount" class="req-badge" style="display:none">0</span>
+    </button>
+  </div>
+
   <!-- Foto de perfil no canto inferior direito -> Configurações -->
   <div id="fabProfile" class="fab-profile" onclick="openSettings()" title="Configurações"></div>
 </div>
@@ -1331,6 +1447,10 @@ let state = {
     mediaQuality: 'light'
   },
   contacts: {},
+  requests: {
+    sent: {},
+    received: {}
+  },
   groups: {},
   messages: {},
   unread: {},
@@ -1338,6 +1458,7 @@ let state = {
 };
 
 let authMode = 'login';
+let activeHomeTab = 'chat';
 let idb = null;
 let peer = null;
 let connections = {};
@@ -1449,7 +1570,11 @@ function loadState() {
       state = {
         ...state,
         ...parsed,
-        settings: { ...state.settings, ...(parsed.settings || {}) }
+        settings: { ...state.settings, ...(parsed.settings || {}) },
+        requests: {
+          sent: { ...((parsed.requests && parsed.requests.sent) || {}) },
+          received: { ...((parsed.requests && parsed.requests.received) || {}) }
+        }
       };
     } catch (e) {}
   }
@@ -1626,6 +1751,7 @@ function confirmGmailModal() {
 function enterApp(shouldCheckGmail = false) {
   applyThemeAndBg();
   updateFabAvatar();
+  switchHomeTab(activeHomeTab);
   showScreen('screenHome');
   initPeer();
   purgeExpiredMessages();
@@ -1643,6 +1769,7 @@ function enterApp(shouldCheckGmail = false) {
   }
 
   renderChatList();
+  renderRequestsUI();
 
   if (shouldCheckGmail) {
     checkGmailAfterLogin();
@@ -1662,6 +1789,9 @@ function initPeer() {
     Object.keys(state.contacts).forEach(h => {
       if (!state.contacts[h].blocked) connectToPeer(h);
     });
+    Object.keys(state.requests.sent || {}).forEach(h => {
+      if (!state.contacts[h]?.blocked) flushPendingRequestToPeer(h);
+    });
     startHeartbeat();
   });
 
@@ -1678,7 +1808,7 @@ function initPeer() {
 
   peer.on('call', (mediaCall) => {
     const callerHandle = '@' + mediaCall.peer.replace(/^ecozap_/, '');
-    if (state.contacts[callerHandle]?.blocked) {
+    if (!state.contacts[callerHandle] || state.contacts[callerHandle]?.blocked) {
       mediaCall.close();
       return;
     }
@@ -1706,7 +1836,21 @@ function startHeartbeat() {
         connectToPeer(h);
       }
     });
+    Object.keys(state.requests.sent || {}).forEach(h => {
+      if (!state.contacts[h]?.blocked) flushPendingRequestToPeer(h);
+    });
   }, 15000);
+}
+
+function flushPendingRequestToPeer(targetHandle) {
+  const sentReq = state.requests.sent[targetHandle];
+  if (!sentReq || state.contacts[targetHandle]) return;
+  sendP2P(targetHandle, {
+    type: 'SOLICITACAO_CONTATO',
+    deHandle: state.user.handle,
+    deNome: state.user.name,
+    deAvatar: state.user.avatar || ''
+  });
 }
 
 function connectToPeer(handle) {
@@ -1723,29 +1867,23 @@ function setupDataConnection(conn, knownHandle = '') {
 
   conn.on('open', () => {
     connections[remoteHandle] = conn;
-    if (!state.contacts[remoteHandle]) {
-      state.contacts[remoteHandle] = {
-        handle: remoteHandle,
-        name: remoteHandle,
-        avatar: '',
-        blocked: false,
-        online: true
-      };
-    } else {
+    if (state.contacts[remoteHandle]) {
       state.contacts[remoteHandle].online = true;
-    }
-    saveState();
-    renderChatList();
-    if (activeChatId === remoteHandle) updateChatHeader();
+      saveState();
+      renderChatList();
+      if (activeChatId === remoteHandle) updateChatHeader();
 
-    sendP2P(remoteHandle, {
-      type: 'PROFILE_SYNC',
-      user: {
-        handle: state.user.handle,
-        name: state.user.name,
-        avatar: state.user.avatar
-      }
-    });
+      sendP2P(remoteHandle, {
+        type: 'PROFILE_SYNC',
+        user: {
+          handle: state.user.handle,
+          name: state.user.name,
+          avatar: state.user.avatar
+        }
+      });
+    } else if (state.requests.sent[remoteHandle]) {
+      flushPendingRequestToPeer(remoteHandle);
+    }
   });
 
   conn.on('data', (packet) => {
@@ -1788,6 +1926,52 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (!pkt || !pkt.type) return;
   if (state.contacts[fromHandle]?.blocked) return;
 
+  if (pkt.type === 'SOLICITACAO_CONTATO') {
+    const de = normalizeHandle(pkt.deHandle || fromHandle);
+    if (!de || de === state.user.handle) return;
+    if (state.contacts[de] && !state.contacts[de].blocked) return;
+
+    state.requests.received[de] = {
+      handle: de,
+      name: (pkt.deNome || de).trim(),
+      avatar: pkt.deAvatar || '',
+      receivedAt: Date.now()
+    };
+    saveState();
+    renderRequestsUI();
+    triggerApkNotification('EcoZap • Solicitação de Contato', (pkt.deNome || de) + ' enviou uma solicitação');
+    return;
+  }
+
+  if (pkt.type === 'SOLICITACAO_ACEITA') {
+    const de = normalizeHandle(pkt.deHandle || fromHandle);
+    if (!de) return;
+    delete state.requests.sent[de];
+    state.contacts[de] = {
+      handle: de,
+      name: (pkt.deNome || de).trim(),
+      avatar: pkt.deAvatar || '',
+      blocked: false,
+      online: true
+    };
+    saveState();
+    connectToPeer(de);
+    renderChatList();
+    renderRequestsUI();
+    showToast((pkt.deNome || de) + ' aceitou sua solicitação!');
+    return;
+  }
+
+  if (pkt.type === 'SOLICITACAO_RECUSADA') {
+    const de = normalizeHandle(pkt.deHandle || fromHandle);
+    if (!de) return;
+    delete state.requests.sent[de];
+    saveState();
+    renderRequestsUI();
+    showToast(de + ' recusou sua solicitação.');
+    return;
+  }
+
   if (pkt.type === 'PING') {
     if (state.contacts[fromHandle] && !state.contacts[fromHandle].online) {
       state.contacts[fromHandle].online = true;
@@ -1808,16 +1992,14 @@ function handleIncomingPacket(fromHandle, pkt) {
   }
 
   if (pkt.type === 'PROFILE_SYNC') {
-    if (!state.contacts[fromHandle]) {
-      state.contacts[fromHandle] = { handle: fromHandle, name: pkt.user.name, avatar: pkt.user.avatar || '', blocked: false, online: true };
-    } else {
+    if (state.contacts[fromHandle]) {
       state.contacts[fromHandle].name = pkt.user.name || state.contacts[fromHandle].name;
       if (pkt.user.avatar !== undefined) state.contacts[fromHandle].avatar = pkt.user.avatar;
       state.contacts[fromHandle].online = true;
+      saveState();
+      renderChatList();
+      if (activeChatId === fromHandle) updateChatHeader();
     }
-    saveState();
-    renderChatList();
-    if (activeChatId === fromHandle) updateChatHeader();
     return;
   }
 
@@ -1832,6 +2014,7 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (pkt.type === 'CHAT_MSG') {
     const msg = pkt.msg;
     const chatId = msg.isGroup ? msg.chatId : fromHandle;
+    if (!msg.isGroup && !state.contacts[chatId]) return;
 
     if (msg.isGroup && state.groups[chatId]?.owner === state.user.handle) {
       if (!canUserWriteInGroup(state.groups[chatId], fromHandle)) return;
@@ -1928,6 +2111,7 @@ function handleIncomingPacket(fromHandle, pkt) {
 
   if (pkt.type === 'FILE_START') {
     const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
+    if (!pkt.isGroup && !state.contacts[chatId]) return;
     if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
       broadcastGroupPacket(chatId, pkt, fromHandle);
     }
@@ -1986,40 +2170,170 @@ function handleIncomingPacket(fromHandle, pkt) {
 }
 
 /* =========================================================
-   3. CONTATOS, GRUPOS E CARGOS
+   3. SOLICITAÇÕES DE CONTATO, CONTATOS E GRUPOS
 ========================================================= */
+function switchHomeTab(tab) {
+  activeHomeTab = tab === 'requests' ? 'requests' : 'chat';
+  const isReq = activeHomeTab === 'requests';
+
+  const chatListEl = document.getElementById('chatList');
+  const reqPanelEl = document.getElementById('requestsPanel');
+  const btnChat = document.getElementById('navBtnChat');
+  const btnReq = document.getElementById('navBtnRequests');
+
+  if (chatListEl) chatListEl.style.display = isReq ? 'none' : 'block';
+  if (reqPanelEl) reqPanelEl.classList.toggle('active', isReq);
+  if (btnChat) btnChat.classList.toggle('active', !isReq);
+  if (btnReq) btnReq.classList.toggle('active', isReq);
+
+  if (isReq) renderRequestsUI();
+}
+
+function renderRequestsUI() {
+  state.requests = state.requests || { sent: {}, received: {} };
+  state.requests.sent = state.requests.sent || {};
+  state.requests.received = state.requests.received || {};
+
+  const receivedArr = Object.values(state.requests.received);
+  const sentArr = Object.values(state.requests.sent);
+
+  const badge = document.getElementById('reqBadgeCount');
+  if (badge) {
+    badge.textContent = String(receivedArr.length);
+    badge.style.display = receivedArr.length > 0 ? 'inline-flex' : 'none';
+  }
+
+  const recContainer = document.getElementById('receivedRequestsList');
+  const sentContainer = document.getElementById('sentRequestsList');
+  if (!recContainer || !sentContainer) return;
+
+  if (!receivedArr.length) {
+    recContainer.innerHTML = `<div class="req-card"><div class="req-meta"><div class="req-sub">Nenhuma solicitação recebida.</div></div></div>`;
+  } else {
+    recContainer.innerHTML = receivedArr.map(r => `
+      <div class="req-card">
+        <div class="req-meta">
+          <div class="req-title">${escapeHtml(r.name || r.handle)}</div>
+          <div class="req-sub">${escapeHtml(r.handle)}</div>
+        </div>
+        <div class="req-actions">
+          <button type="button" class="btn btn-primary btn-sm" style="width:auto" onclick="acceptContactRequest('${r.handle}')">Aceitar</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="rejectContactRequest('${r.handle}')">Recusar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  if (!sentArr.length) {
+    sentContainer.innerHTML = `<div class="req-card"><div class="req-meta"><div class="req-sub">Nenhuma solicitação pendente enviada.</div></div></div>`;
+  } else {
+    sentContainer.innerHTML = sentArr.map(s => `
+      <div class="req-card">
+        <div class="req-meta">
+          <div class="req-title">${escapeHtml(s.handle)}</div>
+          <div class="req-sub">Aguardando aceitar</div>
+        </div>
+        <div class="req-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="cancelSentRequest('${s.handle}')">Cancelar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
 function addOrConnectContact(rawHandle) {
   const h = normalizeHandle(rawHandle);
-  if (!h || h === state.user.handle) {
+  if (!h || h.length < 2 || h === state.user.handle) {
     showToast('Arroba inválido.');
     return;
   }
-  if (!state.contacts[h]) {
-    state.contacts[h] = {
-      handle: h,
-      name: h,
-      avatar: '',
-      blocked: false,
-      online: false
-    };
-  } else {
+
+  if (state.contacts[h] && !state.contacts[h].blocked) {
+    connectToPeer(h);
+    showToast(h + ' já está nos seus contatos.');
+    return;
+  }
+
+  if (state.contacts[h]?.blocked) {
     state.contacts[h].blocked = false;
   }
+
+  state.requests.sent[h] = {
+    handle: h,
+    status: 'pending',
+    sentAt: Date.now()
+  };
   saveState();
   connectToPeer(h);
+  flushPendingRequestToPeer(h);
+  renderRequestsUI();
+  showToast('Solicitação enviada para ' + h + '! Aguardando aceitar.');
+}
+
+function acceptContactRequest(handle) {
+  const h = normalizeHandle(handle);
+  const req = state.requests.received[h];
+  if (!req) return;
+
+  delete state.requests.received[h];
+  delete state.requests.sent[h];
+
+  state.contacts[h] = {
+    handle: h,
+    name: req.name || h,
+    avatar: req.avatar || '',
+    blocked: false,
+    online: !!(connections[h] && connections[h].open)
+  };
+
+  saveState();
+  connectToPeer(h);
+  sendP2P(h, {
+    type: 'SOLICITACAO_ACEITA',
+    deHandle: state.user.handle,
+    deNome: state.user.name,
+    deAvatar: state.user.avatar || ''
+  });
+
   renderChatList();
-  showToast('Contato ' + h + ' adicionado!');
+  renderRequestsUI();
+  showToast('Solicitação de ' + h + ' aceita!');
+}
+
+function rejectContactRequest(handle) {
+  const h = normalizeHandle(handle);
+  if (!state.requests.received[h]) return;
+
+  delete state.requests.received[h];
+  saveState();
+
+  sendP2P(h, {
+    type: 'SOLICITACAO_RECUSADA',
+    deHandle: state.user.handle
+  });
+
+  renderRequestsUI();
+  showToast('Solicitação de ' + h + ' recusada.');
+}
+
+function cancelSentRequest(handle) {
+  const h = normalizeHandle(handle);
+  if (!state.requests.sent[h]) return;
+  delete state.requests.sent[h];
+  saveState();
+  renderRequestsUI();
+  showToast('Solicitação para ' + h + ' cancelada.');
 }
 
 function openAddContactModal() {
   const box = document.getElementById('genericModalBox');
   box.innerHTML = `
-    <div class="modal-title">Adicionar Contato</div>
-    <label class="field-label">Digite o @ do amigo ou cole o link</label>
+    <div class="modal-title">Solicitar Contato</div>
+    <label class="field-label">Digite o @ da pessoa ou cole o link</label>
     <input id="modalAddInput" class="input-ctrl" placeholder="Ex: @maria">
     <div style="display:flex;gap:8px">
       <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
-      <button class="btn btn-primary" style="flex:1" onclick="confirmAddContactModal()">Conectar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmAddContactModal()">Enviar Solicitação</button>
     </div>
   `;
   openModal();
@@ -2148,7 +2462,7 @@ function renderChatList() {
 
   if (!items.length) {
     container.innerHTML = `<div style="padding:36px 20px;text-align:center;color:var(--text-secondary);font-size:14px">
-      Nenhuma conversa encontrada.<br>Toque em <strong>+ Contato</strong> ou compartilhe seu link nas Configurações.
+      Nenhuma conversa encontrada.<br>Toque em <strong>+ Contato</strong> para enviar uma solicitação ou compartilhe seu link nas Configurações.
     </div>`;
     return;
   }
@@ -2195,12 +2509,17 @@ function formatMsgPreview(msg) {
    5. TELA DE CHAT, ÁUDIO (20 MIN + PAUSA), MÍDIA E ARQUIVOS 1GB
 ========================================================= */
 function openChat(chatId) {
+  const isGroup = !!state.groups[chatId];
+  if (!isGroup && (!state.contacts[chatId] || state.contacts[chatId].blocked)) {
+    showToast('Só é possível abrir conversa após a solicitação ser aceita.');
+    return;
+  }
+
   activeChatId = chatId;
   state.unread[chatId] = 0;
   saveState();
   renderChatList();
 
-  const isGroup = !!state.groups[chatId];
   document.getElementById('btnAudioCall').style.display = isGroup ? 'none' : 'inline-block';
   document.getElementById('btnVideoCall').style.display = isGroup ? 'none' : 'inline-block';
   document.getElementById('chatDropdown').classList.remove('open');
@@ -2225,7 +2544,9 @@ function closeChat() {
   activeChatId = null;
   document.getElementById('stickerDrawer').classList.remove('open');
   showScreen('screenHome');
+  switchHomeTab(activeHomeTab);
   renderChatList();
+  renderRequestsUI();
 }
 
 function updateChatHeader() {
