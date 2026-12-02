@@ -610,6 +610,76 @@
     color: var(--accent);
     margin-bottom: 2px;
   }
+
+  /* CITAÇÃO / RESPOSTA MENCIONADA NO BALÃO */
+  .msg-quoted-box {
+    background: rgba(0, 0, 0, 0.06);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+    cursor: pointer;
+  }
+  body.dark-theme .msg-quoted-box {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .msg-quoted-author {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1px;
+  }
+  .msg-quoted-snippet {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+
+  /* BARRA DE PREVIEW DE RESPOSTA ACIMA DO RODAPÉ */
+  .reply-preview-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-color);
+    border-left: 4px solid var(--accent);
+    flex-shrink: 0;
+  }
+  .reply-preview-bar.active {
+    display: flex;
+  }
+  .reply-preview-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .reply-preview-author {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .reply-preview-text {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reply-cancel-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 18px;
+    padding: 4px 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
   .msg-link {
     color: #1A73E8 !important;
     text-decoration: underline;
@@ -703,26 +773,31 @@
 
   .chat-footer {
     background: var(--input-bg);
-    padding: 6px 8px;
+    padding: 6px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
+    width: 100%;
+    max-width: 100%;
     position: relative;
     z-index: 10;
   }
   .chat-input {
-    flex: 1;
-    padding: 10px 14px;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    padding: 9px 12px;
     border-radius: 22px;
     border: 1px solid var(--border-color);
     background: var(--input-box);
     color: var(--text-primary);
-    font-size: 15px;
+    font-size: 14.5px;
     outline: none;
   }
   .rec-bar {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     display: none;
     align-items: center;
     justify-content: space-between;
@@ -761,26 +836,30 @@
     white-space: nowrap;
   }
   .send-btn {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     border: none;
     background: var(--accent);
     color: #fff;
-    font-size: 17px;
+    font-size: 16px;
     cursor: pointer;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .tool-btn {
     background: none;
     border: none;
     color: var(--text-secondary);
-    font-size: 20px;
-    padding: 6px;
+    font-size: 19px;
+    padding: 4px;
     cursor: pointer;
     touch-action: manipulation;
     position: relative;
     z-index: 12;
+    flex-shrink: 0;
   }
   .locked-banner {
     background: var(--input-bg);
@@ -1215,6 +1294,15 @@
 
   <div id="chatLockedBanner" class="locked-banner" style="display:none;"></div>
 
+  <!-- Preview da mensagem mencionada / respondida -->
+  <div id="replyPreviewBar" class="reply-preview-bar">
+    <div class="reply-preview-info">
+      <div id="replyPreviewAuthor" class="reply-preview-author"></div>
+      <div id="replyPreviewText" class="reply-preview-text"></div>
+    </div>
+    <button type="button" class="reply-cancel-btn" onclick="cancelReplyMessage()" title="Cancelar resposta">✖</button>
+  </div>
+
   <div id="chatFooter" class="chat-footer">
     <button class="tool-btn" type="button" onclick="toggleStickerDrawer()" title="Figurinhas e GIFs">😊</button>
     <button class="tool-btn" type="button" onclick="openAttachMenu()" title="Foto, Vídeo ou Arquivo">📎</button>
@@ -1466,6 +1554,7 @@ let heartbeatTimer = null;
 let activeChatId = null;
 let activeDrawerTab = 'stickers';
 let pendingAddHandle = null;
+let replyingToMsg = null;
 
 // Player único de áudio de chat / figurinha (clique único pausa/retoma)
 let activeAudioEl = null;
@@ -1689,7 +1778,7 @@ function handleAuthSubmit() {
 
 function confirmTerms() {
   if (!document.getElementById('acceptTermsCheck').checked) {
-    showToast('Marque a caixa para aceitar os Termos de Uso.');
+    showToast('Marque a caixa para aceitar os Termos de Uso do EcoZap.');
     return;
   }
   state.user.termsAccepted = true;
@@ -2506,8 +2595,63 @@ function formatMsgPreview(msg) {
 }
 
 /* =========================================================
-   5. TELA DE CHAT, ÁUDIO (20 MIN + PAUSA), MÍDIA E ARQUIVOS 1GB
+   5. TELA DE CHAT, RESPOSTA/CITAÇÃO, ÁUDIO, MÍDIA E ARQUIVOS
 ========================================================= */
+function getMessageSnippet(msg) {
+  if (!msg) return '';
+  if (msg.type === 'text') return msg.text || '';
+  if (msg.type === 'image') return '📷 Foto';
+  if (msg.type === 'video') return '🎥 Vídeo';
+  if (msg.type === 'audio') return '🎤 Áudio (' + formatDurationMMSS(msg.durationSec || 0) + ')';
+  if (msg.type === 'sticker') return '🏷️ Figurinha';
+  if (msg.type === 'gif') return '🎞️ GIF';
+  if (msg.type === 'file') return '📄 ' + (msg.fileMeta?.name || 'Arquivo');
+  return 'Mensagem';
+}
+
+function startReplyMessage(msgId) {
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  closeModal();
+  if (!msg) return;
+
+  replyingToMsg = {
+    id: msg.id,
+    sender: msg.sender,
+    senderName: msg.sender === state.user.handle ? state.user.name : (msg.senderName || msg.sender),
+    snippet: getMessageSnippet(msg)
+  };
+
+  const bar = document.getElementById('replyPreviewBar');
+  document.getElementById('replyPreviewAuthor').textContent = replyingToMsg.senderName;
+  document.getElementById('replyPreviewText').textContent = replyingToMsg.snippet;
+  if (bar) bar.classList.add('active');
+
+  const input = document.getElementById('msgInput');
+  if (input) input.focus();
+}
+
+function cancelReplyMessage() {
+  replyingToMsg = null;
+  const bar = document.getElementById('replyPreviewBar');
+  if (bar) bar.classList.remove('active');
+}
+
+function scrollToQuotedMessage(targetMsgId) {
+  const el = document.getElementById('msg_row_' + targetMsgId);
+  if (!el) {
+    showToast('Mensagem original não está mais visível.');
+    return;
+  }
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.style.outline = '2px solid var(--accent)';
+  el.style.borderRadius = '10px';
+  setTimeout(() => {
+    el.style.outline = '';
+    el.style.borderRadius = '';
+  }, 1200);
+}
+
 function openChat(chatId) {
   const isGroup = !!state.groups[chatId];
   if (!isGroup && (!state.contacts[chatId] || state.contacts[chatId].blocked)) {
@@ -2515,6 +2659,7 @@ function openChat(chatId) {
     return;
   }
 
+  cancelReplyMessage();
   activeChatId = chatId;
   state.unread[chatId] = 0;
   saveState();
@@ -2540,6 +2685,7 @@ function closeChat() {
   if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
     cancelChatAudioRecording();
   }
+  cancelReplyMessage();
   stopActiveAudio();
   activeChatId = null;
   document.getElementById('stickerDrawer').classList.remove('open');
@@ -2736,6 +2882,11 @@ function dispatchChatMessage(msg) {
   msg.sender = state.user.handle;
   msg.senderName = state.user.name;
   msg.timestamp = Date.now();
+
+  if (replyingToMsg) {
+    msg.replyTo = { ...replyingToMsg };
+    cancelReplyMessage();
+  }
 
   appendMessageLocal(activeChatId, msg);
   saveState();
@@ -3038,6 +3189,13 @@ function renderMessages() {
     const isStickerLike = m.type === 'sticker' || m.type === 'gif';
     const senderHeader = (isGroup && !isOut) ? `<div class="msg-sender">${escapeHtml(m.senderName || m.sender)}</div>` : '';
 
+    const quotedHtml = m.replyTo
+      ? `<div class="msg-quoted-box" onclick="event.stopPropagation(); scrollToQuotedMessage('${escapeHtml(m.replyTo.id)}')">
+           <div class="msg-quoted-author">${escapeHtml(m.replyTo.senderName || m.replyTo.sender || '')}</div>
+           <div class="msg-quoted-snippet">${escapeHtml(m.replyTo.snippet || '')}</div>
+         </div>`
+      : '';
+
     let contentHtml = '';
     if (m.type === 'text') {
       contentHtml = `<div>${linkifyText(m.text)}</div>`;
@@ -3093,7 +3251,7 @@ function renderMessages() {
     const editedTag = m.edited ? 'editada • ' : '';
 
     return `
-      <div class="msg-row ${isOut ? 'out' : 'in'}"
+      <div id="msg_row_${m.id}" class="msg-row ${isOut ? 'out' : 'in'}"
            ontouchstart="startLongPress(event, '${m.id}')"
            ontouchend="cancelLongPress()"
            ontouchmove="cancelLongPress()"
@@ -3102,6 +3260,7 @@ function renderMessages() {
            oncontextmenu="event.preventDefault(); openMessageContextMenu('${m.id}')">
         <div class="msg-bubble ${isStickerLike ? 'sticker-mode' : ''}">
           ${senderHeader}
+          ${quotedHtml}
           ${contentHtml}
           <div class="msg-meta">${editedTag}${formatTime(m.timestamp)} ${ticks}</div>
         </div>
@@ -3134,7 +3293,7 @@ function openMessageContextMenu(msgId) {
   const canDeleteAll = isMine || isModOrOwner;
   const isStickerOrGif = msg.type === 'sticker' || msg.type === 'gif';
 
-  let buttons = '';
+  let buttons = `<button class="action-list-btn" onclick="startReplyMessage('${msg.id}')">↩️ Responder</button>`;
 
   if (isStickerOrGif) {
     if (!isMine && msg.stickerData?.dataUrl) {
