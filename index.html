@@ -1469,6 +1469,18 @@
         <button class="btn btn-danger btn-sm" onclick="clearOldMediaCache()">Limpar Mídias</button>
       </div>
     </div>
+
+    <!-- Sessão / Sair da Conta -->
+    <div class="card-section">
+      <div class="section-title">Sessão</div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Sair da Conta</h4>
+          <p>Volta para a tela de entrar neste aparelho</p>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="openLogoutConfirmModal()">Sair da Conta</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1719,7 +1731,7 @@ function triggerApkNotification(title, body) {
 }
 
 /* =========================================================
-   1. ENTRAR, CRIAR CONTA, GMAIL PÓS-LOGIN E TERMOS DE USO
+   1. ENTRAR, CRIAR CONTA, GMAIL PÓS-LOGIN, TERMOS E SAIR
 ========================================================= */
 function switchAuthMode(mode) {
   authMode = mode;
@@ -1749,6 +1761,7 @@ function handleAuthSubmit() {
       showToast('Senha incorreta para este @.');
       return;
     }
+    state.user.loggedOut = false;
     saveState();
     enterApp(true);
     return;
@@ -1772,10 +1785,72 @@ function handleAuthSubmit() {
     pass,
     gmail,
     avatar: state.user?.handle === handle ? (state.user.avatar || '') : '',
-    termsAccepted: false
+    termsAccepted: false,
+    loggedOut: false
   };
   saveState();
   showScreen('screenTerms');
+}
+
+function openLogoutConfirmModal() {
+  const box = document.getElementById('genericModalBox');
+  box.innerHTML = `
+    <div class="modal-title">Sair da Conta</div>
+    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.45">
+      Tem certeza que deseja sair da sua conta no EcoZap? Você voltará para a tela de entrar.
+    </p>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button type="button" class="btn btn-danger" style="flex:1" onclick="confirmLogoutAccount()">Aceitar</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmLogoutAccount() {
+  closeModal();
+
+  if (chatAudioRecorder && chatAudioRecorder.state !== 'inactive') {
+    cancelChatAudioRecording();
+  }
+  cancelReplyMessage();
+  stopActiveAudio();
+  if (callActiveOrIncoming) {
+    endCall();
+  }
+
+  clearInterval(heartbeatTimer);
+  heartbeatTimer = null;
+
+  Object.keys(connections).forEach(h => {
+    try { connections[h].close(); } catch (e) {}
+  });
+  connections = {};
+
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+    peer = null;
+  }
+
+  const dot = document.getElementById('connDot');
+  if (dot) dot.classList.remove('online');
+
+  activeChatId = null;
+  document.getElementById('stickerDrawer').classList.remove('open');
+
+  if (state.user) {
+    state.user.loggedOut = true;
+    saveState();
+  }
+
+  const handleInput = document.getElementById('authHandle');
+  const passInput = document.getElementById('authPass');
+  if (handleInput) handleInput.value = state.user?.handle || '';
+  if (passInput) passInput.value = '';
+
+  switchAuthMode('login');
+  showScreen('screenAuth');
+  showToast('Você saiu da conta.');
 }
 
 function confirmTerms() {
@@ -1784,6 +1859,7 @@ function confirmTerms() {
     return;
   }
   state.user.termsAccepted = true;
+  state.user.loggedOut = false;
   saveState();
   enterApp(false);
 }
@@ -1871,7 +1947,7 @@ function enterApp(shouldCheckGmail = false) {
    2. CONEXÃO P2P (PeerJS), FILA, HEARTBEAT E CONVITES
 ========================================================= */
 function initPeer() {
-  if (!state.user || peer) return;
+  if (!state.user || state.user.loggedOut || peer) return;
   const myPeerId = handleToPeerId(state.user.handle);
   peer = new Peer(myPeerId, { debug: 0 });
 
@@ -4418,7 +4494,7 @@ document.addEventListener('visibilitychange', () => {
     if (callActiveOrIncoming) {
       openCallPopup();
     }
-    if (state.user) {
+    if (state.user && !state.user.loggedOut) {
       if (!peer) {
         initPeer();
       } else {
@@ -4460,13 +4536,17 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (savedInvite) pendingAddHandle = normalizeHandle(savedInvite);
   }
 
-  if (state.user) {
+  if (state.user && !state.user.loggedOut) {
     if (!state.user.termsAccepted) {
       showScreen('screenTerms');
     } else {
       enterApp(false);
     }
   } else {
+    if (state.user?.handle) {
+      const handleInput = document.getElementById('authHandle');
+      if (handleInput) handleInput.value = state.user.handle;
+    }
     switchAuthMode('login');
     showScreen('screenAuth');
   }
