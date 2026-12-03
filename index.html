@@ -173,8 +173,8 @@
     color: #fff;
   }
   .btn-sm {
-    padding: 7px 12px;
-    font-size: 13px;
+    padding: 7px 10px;
+    font-size: 12.5px;
     border-radius: 8px;
   }
   .terms-card {
@@ -444,6 +444,7 @@
     display: flex;
     gap: 6px;
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   .fab-profile {
@@ -1550,6 +1551,7 @@ let activeHomeTab = 'chat';
 let idb = null;
 let peer = null;
 let connections = {};
+const pendingOutbox = {};
 let heartbeatTimer = null;
 let activeChatId = null;
 let activeDrawerTab = 'stickers';
@@ -1866,7 +1868,7 @@ function enterApp(shouldCheckGmail = false) {
 }
 
 /* =========================================================
-   2. CONEXÃO P2P (PeerJS), HEARTBEAT E CONVITES
+   2. CONEXÃO P2P (PeerJS), FILA, HEARTBEAT E CONVITES
 ========================================================= */
 function initPeer() {
   if (!state.user || peer) return;
@@ -1879,7 +1881,15 @@ function initPeer() {
       if (!state.contacts[h].blocked) connectToPeer(h);
     });
     Object.keys(state.requests.sent || {}).forEach(h => {
-      if (!state.contacts[h]?.blocked) flushPendingRequestToPeer(h);
+      if (!state.contacts[h]?.blocked) {
+        connectToPeer(h);
+        flushPendingRequestToPeer(h);
+      }
+    });
+    Object.keys(pendingOutbox).forEach(h => {
+      if (!state.contacts[h]?.blocked && (pendingOutbox[h] || []).length) {
+        connectToPeer(h);
+      }
     });
     startHeartbeat();
   });
@@ -1926,15 +1936,35 @@ function startHeartbeat() {
       }
     });
     Object.keys(state.requests.sent || {}).forEach(h => {
-      if (!state.contacts[h]?.blocked) flushPendingRequestToPeer(h);
+      if (!state.contacts[h]?.blocked) {
+        connectToPeer(h);
+        flushPendingRequestToPeer(h);
+      }
     });
-  }, 15000);
+  }, 10000);
+}
+
+function flushOutboxToPeer(targetHandle) {
+  const h = normalizeHandle(targetHandle);
+  const conn = connections[h];
+  const queue = pendingOutbox[h] || [];
+  if (!conn || !conn.open || !queue.length) return;
+  while (queue.length) {
+    const pkt = queue.shift();
+    try {
+      conn.send(pkt);
+    } catch (e) {
+      queue.unshift(pkt);
+      break;
+    }
+  }
 }
 
 function flushPendingRequestToPeer(targetHandle) {
-  const sentReq = state.requests.sent[targetHandle];
-  if (!sentReq || state.contacts[targetHandle]) return;
-  sendP2P(targetHandle, {
+  const h = normalizeHandle(targetHandle);
+  const sentReq = state.requests.sent[h];
+  if (!sentReq || state.contacts[h]) return;
+  sendP2P(h, {
     type: 'SOLICITACAO_CONTATO',
     deHandle: state.user.handle,
     deNome: state.user.name,
@@ -1942,20 +1972,32 @@ function flushPendingRequestToPeer(targetHandle) {
   });
 }
 
-function connectToPeer(handle) {
-  if (!peer || !peer.open || handle === state.user.handle) return;
-  if (state.contacts[handle]?.blocked) return;
-  if (connections[handle] && connections[handle].open) return;
+function resendSentRequest(handle) {
+  const h = normalizeHandle(handle);
+  if (!h || !state.requests.sent[h]) return;
+  connectToPeer(h);
+  flushPendingRequestToPeer(h);
+  flushOutboxToPeer(h);
+  showToast('Solicitação reenviada para ' + h + '!');
+}
 
-  const conn = peer.connect(handleToPeerId(handle), { reliable: true });
-  setupDataConnection(conn, handle);
+function connectToPeer(handle) {
+  const h = normalizeHandle(handle);
+  if (!peer || !peer.open || !h || h === state.user.handle) return;
+  if (state.contacts[h]?.blocked) return;
+  if (connections[h] && connections[h].open) return;
+
+  const conn = peer.connect(handleToPeerId(h), { reliable: true });
+  setupDataConnection(conn, h);
 }
 
 function setupDataConnection(conn, knownHandle = '') {
-  const remoteHandle = knownHandle || ('@' + conn.peer.replace(/^ecozap_/, ''));
+  const remoteHandle = normalizeHandle(knownHandle || ('@' + conn.peer.replace(/^ecozap_/, '')));
 
   conn.on('open', () => {
     connections[remoteHandle] = conn;
+    flushOutboxToPeer(remoteHandle);
+
     if (state.contacts[remoteHandle]) {
       state.contacts[remoteHandle].online = true;
       saveState();
@@ -1980,6 +2022,9 @@ function setupDataConnection(conn, knownHandle = '') {
   });
 
   conn.on('close', () => {
+    if (connections[remoteHandle] === conn) {
+      delete connections[remoteHandle];
+    }
     if (state.contacts[remoteHandle]) {
       state.contacts[remoteHandle].online = false;
       state.contacts[remoteHandle].typing = false;
@@ -1990,15 +2035,26 @@ function setupDataConnection(conn, knownHandle = '') {
 }
 
 function sendP2P(targetHandle, packet) {
-  if (state.contacts[targetHandle]?.blocked) return false;
-  const conn = connections[targetHandle];
+  const h = normalizeHandle(targetHandle);
+  if (!h || state.contacts[h]?.blocked) return false;
+  const conn = connections[h];
   if (conn && conn.open) {
-    conn.send(packet);
-    return true;
-  } else {
-    connectToPeer(targetHandle);
-    return false;
+    try {
+      conn.send(packet);
+      return true;
+    } catch (e) {}
   }
+  pendingOutbox[h] = pendingOutbox[h] || [];
+  const exists = pendingOutbox[h].some(p =>
+    p.type === packet.type &&
+    p.type === 'SOLICITACAO_CONTATO' &&
+    p.deHandle === packet.deHandle
+  );
+  if (!exists) {
+    pendingOutbox[h].push(packet);
+  }
+  connectToPeer(h);
+  return false;
 }
 
 function broadcastGroupPacket(groupId, packet, excludeHandle = null) {
@@ -2013,10 +2069,11 @@ function broadcastGroupPacket(groupId, packet, excludeHandle = null) {
 
 function handleIncomingPacket(fromHandle, pkt) {
   if (!pkt || !pkt.type) return;
-  if (state.contacts[fromHandle]?.blocked) return;
+  const senderKey = normalizeHandle(fromHandle);
+  if (state.contacts[senderKey]?.blocked) return;
 
   if (pkt.type === 'SOLICITACAO_CONTATO') {
-    const de = normalizeHandle(pkt.deHandle || fromHandle);
+    const de = normalizeHandle(pkt.deHandle || senderKey);
     if (!de || de === state.user.handle) return;
     if (state.contacts[de] && !state.contacts[de].blocked) return;
 
@@ -2028,14 +2085,16 @@ function handleIncomingPacket(fromHandle, pkt) {
     };
     saveState();
     renderRequestsUI();
+    showToast('Nova solicitação de ' + (pkt.deNome || de));
     triggerApkNotification('EcoZap • Solicitação de Contato', (pkt.deNome || de) + ' enviou uma solicitação');
     return;
   }
 
   if (pkt.type === 'SOLICITACAO_ACEITA') {
-    const de = normalizeHandle(pkt.deHandle || fromHandle);
+    const de = normalizeHandle(pkt.deHandle || senderKey);
     if (!de) return;
     delete state.requests.sent[de];
+    delete pendingOutbox[de];
     state.contacts[de] = {
       handle: de,
       name: (pkt.deNome || de).trim(),
@@ -2052,9 +2111,10 @@ function handleIncomingPacket(fromHandle, pkt) {
   }
 
   if (pkt.type === 'SOLICITACAO_RECUSADA') {
-    const de = normalizeHandle(pkt.deHandle || fromHandle);
+    const de = normalizeHandle(pkt.deHandle || senderKey);
     if (!de) return;
     delete state.requests.sent[de];
+    delete pendingOutbox[de];
     saveState();
     renderRequestsUI();
     showToast(de + ' recusou sua solicitação.');
@@ -2062,62 +2122,62 @@ function handleIncomingPacket(fromHandle, pkt) {
   }
 
   if (pkt.type === 'PING') {
-    if (state.contacts[fromHandle] && !state.contacts[fromHandle].online) {
-      state.contacts[fromHandle].online = true;
+    if (state.contacts[senderKey] && !state.contacts[senderKey].online) {
+      state.contacts[senderKey].online = true;
       renderChatList();
-      if (activeChatId === fromHandle) updateChatHeader();
+      if (activeChatId === senderKey) updateChatHeader();
     }
-    sendP2P(fromHandle, { type: 'PONG' });
+    sendP2P(senderKey, { type: 'PONG' });
     return;
   }
 
   if (pkt.type === 'PONG') {
-    if (state.contacts[fromHandle] && !state.contacts[fromHandle].online) {
-      state.contacts[fromHandle].online = true;
+    if (state.contacts[senderKey] && !state.contacts[senderKey].online) {
+      state.contacts[senderKey].online = true;
       renderChatList();
-      if (activeChatId === fromHandle) updateChatHeader();
+      if (activeChatId === senderKey) updateChatHeader();
     }
     return;
   }
 
   if (pkt.type === 'PROFILE_SYNC') {
-    if (state.contacts[fromHandle]) {
-      state.contacts[fromHandle].name = pkt.user.name || state.contacts[fromHandle].name;
-      if (pkt.user.avatar !== undefined) state.contacts[fromHandle].avatar = pkt.user.avatar;
-      state.contacts[fromHandle].online = true;
+    if (state.contacts[senderKey]) {
+      state.contacts[senderKey].name = pkt.user.name || state.contacts[senderKey].name;
+      if (pkt.user.avatar !== undefined) state.contacts[senderKey].avatar = pkt.user.avatar;
+      state.contacts[senderKey].online = true;
       saveState();
       renderChatList();
-      if (activeChatId === fromHandle) updateChatHeader();
+      if (activeChatId === senderKey) updateChatHeader();
     }
     return;
   }
 
   if (pkt.type === 'TYPING') {
-    if (state.contacts[fromHandle]) {
-      state.contacts[fromHandle].typing = pkt.isTyping;
-      if (activeChatId === fromHandle) updateChatHeader();
+    if (state.contacts[senderKey]) {
+      state.contacts[senderKey].typing = pkt.isTyping;
+      if (activeChatId === senderKey) updateChatHeader();
     }
     return;
   }
 
   if (pkt.type === 'CHAT_MSG') {
     const msg = pkt.msg;
-    const chatId = msg.isGroup ? msg.chatId : fromHandle;
+    const chatId = msg.isGroup ? msg.chatId : senderKey;
     if (!msg.isGroup && !state.contacts[chatId]) return;
 
     if (msg.isGroup && state.groups[chatId]?.owner === state.user.handle) {
-      if (!canUserWriteInGroup(state.groups[chatId], fromHandle)) return;
-      broadcastGroupPacket(chatId, pkt, fromHandle);
+      if (!canUserWriteInGroup(state.groups[chatId], senderKey)) return;
+      broadcastGroupPacket(chatId, pkt, senderKey);
     }
 
     appendMessageLocal(chatId, { ...msg, chatId, timestamp: msg.timestamp || Date.now() });
 
     if (activeChatId !== chatId) {
       state.unread[chatId] = (state.unread[chatId] || 0) + 1;
-      const senderLabel = msg.senderName || fromHandle;
+      const senderLabel = msg.senderName || senderKey;
       triggerApkNotification('EcoZap • ' + senderLabel, formatMsgPreview(msg) || 'Nova mensagem');
     } else if (!state.settings.ghostMode && !msg.isGroup) {
-      sendP2P(fromHandle, { type: 'READ_ACK', chatId: state.user.handle });
+      sendP2P(senderKey, { type: 'READ_ACK', chatId: state.user.handle });
     }
     saveState();
     renderChatList();
@@ -2126,20 +2186,20 @@ function handleIncomingPacket(fromHandle, pkt) {
   }
 
   if (pkt.type === 'READ_ACK') {
-    const list = state.messages[fromHandle] || [];
+    const list = state.messages[senderKey] || [];
     list.forEach(m => { if (m.sender === state.user.handle) m.read = true; });
     saveState();
-    if (activeChatId === fromHandle) renderMessages();
+    if (activeChatId === senderKey) renderMessages();
     return;
   }
 
   if (pkt.type === 'EDIT_MSG') {
-    const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
+    const chatId = pkt.isGroup ? pkt.chatId : senderKey;
     if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
-      broadcastGroupPacket(chatId, pkt, fromHandle);
+      broadcastGroupPacket(chatId, pkt, senderKey);
     }
     const list = state.messages[chatId] || [];
-    const target = list.find(m => m.id === pkt.msgId && m.sender === fromHandle);
+    const target = list.find(m => m.id === pkt.msgId && m.sender === senderKey);
     if (target) {
       target.text = pkt.newText;
       target.edited = true;
@@ -2151,17 +2211,17 @@ function handleIncomingPacket(fromHandle, pkt) {
   }
 
   if (pkt.type === 'DELETE_ALL') {
-    const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
+    const chatId = pkt.isGroup ? pkt.chatId : senderKey;
     const grp = pkt.isGroup ? state.groups[chatId] : null;
     if (grp && grp.owner === state.user.handle) {
-      broadcastGroupPacket(chatId, pkt, fromHandle);
+      broadcastGroupPacket(chatId, pkt, senderKey);
     }
     const list = state.messages[chatId] || [];
     const idx = list.findIndex(m => m.id === pkt.msgId);
     if (idx !== -1) {
       const target = list[idx];
-      const allowed = target.sender === fromHandle ||
-        (grp && (grp.owner === fromHandle || (grp.mods || []).includes(fromHandle)));
+      const allowed = target.sender === senderKey ||
+        (grp && (grp.owner === senderKey || (grp.mods || []).includes(senderKey)));
       if (allowed) {
         list.splice(idx, 1);
         saveState();
@@ -2199,10 +2259,10 @@ function handleIncomingPacket(fromHandle, pkt) {
   }
 
   if (pkt.type === 'FILE_START') {
-    const chatId = pkt.isGroup ? pkt.chatId : fromHandle;
+    const chatId = pkt.isGroup ? pkt.chatId : senderKey;
     if (!pkt.isGroup && !state.contacts[chatId]) return;
     if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
-      broadcastGroupPacket(chatId, pkt, fromHandle);
+      broadcastGroupPacket(chatId, pkt, senderKey);
     }
     const msgId = pkt.msgId;
     incomingFileBuffers[pkt.transferId] = {
@@ -2216,8 +2276,8 @@ function handleIncomingPacket(fromHandle, pkt) {
       id: msgId,
       chatId,
       isGroup: !!pkt.isGroup,
-      sender: fromHandle,
-      senderName: pkt.senderName || fromHandle,
+      sender: senderKey,
+      senderName: pkt.senderName || senderKey,
       type: 'file',
       fileMeta: { ...pkt.meta, progress: 0, ready: false, fileId: pkt.transferId },
       timestamp: Date.now()
@@ -2233,7 +2293,7 @@ function handleIncomingPacket(fromHandle, pkt) {
     const buf = incomingFileBuffers[pkt.transferId];
     if (!buf) return;
     if (pkt.isGroup && state.groups[buf.chatId]?.owner === state.user.handle) {
-      broadcastGroupPacket(buf.chatId, pkt, fromHandle);
+      broadcastGroupPacket(buf.chatId, pkt, senderKey);
     }
     buf.chunks.push(pkt.chunk);
     buf.receivedBytes += pkt.chunk.byteLength || pkt.chunk.length || 0;
@@ -2246,7 +2306,7 @@ function handleIncomingPacket(fromHandle, pkt) {
     const buf = incomingFileBuffers[pkt.transferId];
     if (!buf) return;
     if (pkt.isGroup && state.groups[buf.chatId]?.owner === state.user.handle) {
-      broadcastGroupPacket(buf.chatId, pkt, fromHandle);
+      broadcastGroupPacket(buf.chatId, pkt, senderKey);
     }
     const fullBlob = new Blob(buf.chunks, { type: buf.meta.mime || 'application/octet-stream' });
     saveFileBlobIDB(pkt.transferId, fullBlob, buf.meta.name, buf.meta.mime).then(() => {
@@ -2323,6 +2383,7 @@ function renderRequestsUI() {
           <div class="req-sub">Aguardando aceitar</div>
         </div>
         <div class="req-actions">
+          <button type="button" class="btn btn-primary btn-sm" style="width:auto" onclick="resendSentRequest('${s.handle}')">Reenviar</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="cancelSentRequest('${s.handle}')">Cancelar</button>
         </div>
       </div>
@@ -2366,6 +2427,7 @@ function acceptContactRequest(handle) {
 
   delete state.requests.received[h];
   delete state.requests.sent[h];
+  delete pendingOutbox[h];
 
   state.contacts[h] = {
     handle: h,
@@ -2409,6 +2471,7 @@ function cancelSentRequest(handle) {
   const h = normalizeHandle(handle);
   if (!state.requests.sent[h]) return;
   delete state.requests.sent[h];
+  delete pendingOutbox[h];
   saveState();
   renderRequestsUI();
   showToast('Solicitação para ' + h + ' cancelada.');
@@ -4364,6 +4427,12 @@ document.addEventListener('visibilitychange', () => {
         }
         Object.keys(state.contacts).forEach(h => {
           if (!state.contacts[h].blocked) connectToPeer(h);
+        });
+        Object.keys(state.requests.sent || {}).forEach(h => {
+          if (!state.contacts[h]?.blocked) {
+            connectToPeer(h);
+            flushPendingRequestToPeer(h);
+          }
         });
       }
     }
