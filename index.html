@@ -309,6 +309,7 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 3px;
+    gap: 8px;
   }
   .chat-name {
     font-weight: 600;
@@ -351,7 +352,7 @@
     flex-shrink: 0;
   }
 
-  /* BARRA INFERIOR DE NAVEGAÇÃO (CHAT | SOLICITAÇÕES | ESPAÇO PARA CONFIGURAÇÕES À DIREITA) */
+  /* BARRA INFERIOR DE NAVEGAÇÃO */
   .home-bottom-nav {
     position: fixed;
     left: 14px;
@@ -514,19 +515,42 @@
   .chat-head-btns {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
   .head-icon {
     background: none;
     border: none;
     color: #fff;
-    font-size: 18px;
-    padding: 7px 8px;
+    font-size: 17px;
+    padding: 7px 6px;
     border-radius: 8px;
     cursor: pointer;
   }
   .head-icon:active {
     background: rgba(255,255,255,0.15);
+  }
+
+  .chat-search-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+  }
+  .chat-search-bar.open {
+    display: flex;
+  }
+  .chat-search-input {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 18px;
+    border: 1px solid var(--border-color);
+    background: var(--input-box);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    outline: none;
   }
 
   .dropdown-menu {
@@ -539,7 +563,7 @@
     border-radius: 10px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.22);
     z-index: 40;
-    min-width: 180px;
+    min-width: 190px;
     display: none;
     overflow: hidden;
   }
@@ -610,6 +634,54 @@
     font-weight: 700;
     color: var(--accent);
     margin-bottom: 2px;
+  }
+
+  .msg-reactions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+  }
+  .msg-reaction-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .msg-reaction-chip.mine {
+    border-color: var(--accent);
+    background: rgba(0, 168, 132, 0.14);
+  }
+  .quick-react-strip {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 8px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+  }
+  .quick-react-btn {
+    flex: 1;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .quick-react-btn:active {
+    background: rgba(0, 168, 132, 0.18);
   }
 
   /* CITAÇÃO / RESPOSTA MENCIONADA NO BALÃO */
@@ -990,6 +1062,7 @@
   .setting-text p {
     font-size: 12px;
     color: var(--text-secondary);
+    word-break: break-word;
   }
 
   /* MODALS */
@@ -1177,7 +1250,7 @@
 <div id="screenAuth" class="screen">
   <div class="auth-box">
     <div class="logo-title">EcoZap</div>
-    <div class="logo-sub">Conexão direta P2P • 100% Local • v1.1</div>
+    <div class="logo-sub">Conexão direta P2P • 100% Local • v1.2</div>
 
     <div class="auth-tabs">
       <button id="tabAuthLogin" type="button" class="auth-tab active" onclick="switchAuthMode('login')">Entrar</button>
@@ -1275,11 +1348,17 @@
       <div id="chatHeadSub" class="chat-head-sub">offline</div>
     </div>
     <div class="chat-head-btns">
+      <button id="btnSearchInChat" class="head-icon" onclick="toggleInChatSearch()" title="Buscar na conversa">🔍</button>
       <button id="btnAudioCall" class="head-icon" onclick="startCall(false)" title="Chamada de Voz">📞</button>
       <button id="btnVideoCall" class="head-icon" onclick="startCall(true)" title="Videochamada">📹</button>
       <button id="btnChatMenu" class="head-icon" onclick="toggleChatDropdown()">⋮</button>
     </div>
     <div id="chatDropdown" class="dropdown-menu"></div>
+  </div>
+
+  <div id="chatSearchBar" class="chat-search-bar">
+    <input id="inChatSearchInput" class="chat-search-input" type="text" placeholder="Buscar mensagem nesta conversa..." oninput="renderMessages()">
+    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleInChatSearch()">✖</button>
   </div>
 
   <div id="messagesArea" class="messages-area"></div>
@@ -1343,6 +1422,13 @@
         </div>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('avatarFile').click()">Trocar Foto</button>
         <input type="file" id="avatarFile" accept="image/*" style="display:none" onchange="changeAvatar(this)">
+      </div>
+      <div class="setting-row">
+        <div class="setting-text">
+          <h4>Recado / Status</h4>
+          <p id="setProfileBio">Disponível no EcoZap</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="openBioModal()">Editar Recado</button>
       </div>
       <div class="setting-row">
         <div class="setting-text">
@@ -1527,6 +1613,7 @@
 const STORAGE_KEY = 'ecozap_state_v1';
 const SESSION_INVITE_KEY = 'ecozap_pending_invite';
 const DB_NAME = 'ecozap_files_db';
+const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 const DEFAULT_STICKERS = [
   { id: 'st_1', kind: 'sticker', emoji: '😂' },
   { id: 'st_2', kind: 'sticker', emoji: '🔥' },
@@ -1569,6 +1656,7 @@ let activeChatId = null;
 let activeDrawerTab = 'stickers';
 let pendingAddHandle = null;
 let replyingToMsg = null;
+let inChatSearchOpen = false;
 
 // Player único de áudio de chat / figurinha (clique único pausa/retoma)
 let activeAudioEl = null;
@@ -1762,6 +1850,7 @@ function handleAuthSubmit() {
       return;
     }
     state.user.loggedOut = false;
+    state.user.bio = state.user.bio || 'Disponível no EcoZap';
     saveState();
     enterApp(true);
     return;
@@ -1784,6 +1873,7 @@ function handleAuthSubmit() {
     handle,
     pass,
     gmail,
+    bio: state.user?.handle === handle ? (state.user.bio || 'Disponível no EcoZap') : 'Disponível no EcoZap',
     avatar: state.user?.handle === handle ? (state.user.avatar || '') : '',
     termsAccepted: false,
     loggedOut: false
@@ -1814,6 +1904,7 @@ function confirmLogoutAccount() {
     cancelChatAudioRecording();
   }
   cancelReplyMessage();
+  closeInChatSearch();
   stopActiveAudio();
   if (callActiveOrIncoming) {
     endCall();
@@ -2085,6 +2176,7 @@ function setupDataConnection(conn, knownHandle = '') {
         user: {
           handle: state.user.handle,
           name: state.user.name,
+          bio: state.user.bio || 'Disponível no EcoZap',
           avatar: state.user.avatar
         }
       });
@@ -2143,6 +2235,23 @@ function broadcastGroupPacket(groupId, packet, excludeHandle = null) {
   });
 }
 
+function applyReactionLocal(msg, emoji, actorHandle) {
+  if (!msg || !emoji || !actorHandle) return;
+  msg.reactions = msg.reactions || {};
+  const list = msg.reactions[emoji] || [];
+  const idx = list.indexOf(actorHandle);
+  if (idx === -1) {
+    list.push(actorHandle);
+  } else {
+    list.splice(idx, 1);
+  }
+  if (list.length === 0) {
+    delete msg.reactions[emoji];
+  } else {
+    msg.reactions[emoji] = list;
+  }
+}
+
 function handleIncomingPacket(fromHandle, pkt) {
   if (!pkt || !pkt.type) return;
   const senderKey = normalizeHandle(fromHandle);
@@ -2174,6 +2283,7 @@ function handleIncomingPacket(fromHandle, pkt) {
     state.contacts[de] = {
       handle: de,
       name: (pkt.deNome || de).trim(),
+      bio: 'Disponível no EcoZap',
       avatar: pkt.deAvatar || '',
       blocked: false,
       online: true
@@ -2219,6 +2329,7 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (pkt.type === 'PROFILE_SYNC') {
     if (state.contacts[senderKey]) {
       state.contacts[senderKey].name = pkt.user.name || state.contacts[senderKey].name;
+      if (pkt.user.bio !== undefined) state.contacts[senderKey].bio = pkt.user.bio;
       if (pkt.user.avatar !== undefined) state.contacts[senderKey].avatar = pkt.user.avatar;
       state.contacts[senderKey].online = true;
       saveState();
@@ -2282,6 +2393,22 @@ function handleIncomingPacket(fromHandle, pkt) {
       saveState();
       if (activeChatId === chatId) renderMessages();
       renderChatList();
+    }
+    return;
+  }
+
+  if (pkt.type === 'REACT_MSG') {
+    const chatId = pkt.isGroup ? pkt.chatId : senderKey;
+    const actor = normalizeHandle(pkt.actor || senderKey);
+    if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+      broadcastGroupPacket(chatId, pkt, senderKey);
+    }
+    const list = state.messages[chatId] || [];
+    const target = list.find(m => m.id === pkt.msgId);
+    if (target && pkt.emoji) {
+      applyReactionLocal(target, pkt.emoji, actor);
+      saveState();
+      if (activeChatId === chatId) renderMessages();
     }
     return;
   }
@@ -2508,6 +2635,7 @@ function acceptContactRequest(handle) {
   state.contacts[h] = {
     handle: h,
     name: req.name || h,
+    bio: 'Disponível no EcoZap',
     avatar: req.avatar || '',
     blocked: false,
     online: !!(connections[h] && connections[h].open)
@@ -2661,6 +2789,7 @@ function renderChatList() {
       isGroup: false,
       name: c.name,
       sub: c.handle,
+      bio: c.bio || '',
       avatar: c.avatar,
       online: !!c.online,
       lastTime: last ? last.timestamp : 0,
@@ -2678,6 +2807,7 @@ function renderChatList() {
       isGroup: true,
       name: g.name,
       sub: 'Grupo • ' + g.members.length + ' membros',
+      bio: '',
       avatar: g.avatar,
       online: false,
       lastTime: last ? last.timestamp : 0,
@@ -2712,7 +2842,7 @@ function renderChatList() {
             <span class="chat-time">${timeStr}</span>
           </div>
           <div class="chat-preview-row">
-            <span class="chat-preview">${escapeHtml(item.preview || item.sub)}</span>
+            <span class="chat-preview">${escapeHtml(item.preview || item.bio || item.sub)}</span>
             ${badgeHtml}
           </div>
         </div>
@@ -2734,8 +2864,30 @@ function formatMsgPreview(msg) {
 }
 
 /* =========================================================
-   5. TELA DE CHAT, RESPOSTA/CITAÇÃO, ÁUDIO, MÍDIA E ARQUIVOS
+   5. TELA DE CHAT, BUSCA, REAÇÕES, RESPOSTA, ÁUDIO & ARQUIVOS
 ========================================================= */
+function toggleInChatSearch() {
+  inChatSearchOpen = !inChatSearchOpen;
+  const bar = document.getElementById('chatSearchBar');
+  const input = document.getElementById('inChatSearchInput');
+  if (!bar || !input) return;
+  bar.classList.toggle('open', inChatSearchOpen);
+  if (inChatSearchOpen) {
+    input.focus();
+  } else {
+    input.value = '';
+    renderMessages();
+  }
+}
+
+function closeInChatSearch() {
+  inChatSearchOpen = false;
+  const bar = document.getElementById('chatSearchBar');
+  const input = document.getElementById('inChatSearchInput');
+  if (bar) bar.classList.remove('open');
+  if (input) input.value = '';
+}
+
 function getMessageSnippet(msg) {
   if (!msg) return '';
   if (msg.type === 'text') return msg.text || '';
@@ -2799,6 +2951,7 @@ function openChat(chatId) {
   }
 
   cancelReplyMessage();
+  closeInChatSearch();
   activeChatId = chatId;
   state.unread[chatId] = 0;
   saveState();
@@ -2825,6 +2978,7 @@ function closeChat() {
     cancelChatAudioRecording();
   }
   cancelReplyMessage();
+  closeInChatSearch();
   stopActiveAudio();
   activeChatId = null;
   document.getElementById('stickerDrawer').classList.remove('open');
@@ -2849,9 +3003,15 @@ function updateChatHeader() {
       ? `<img src="${grp.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
       : escapeHtml(grp.name[0].toUpperCase());
   } else {
-    const c = state.contacts[activeChatId] || { name: activeChatId, handle: activeChatId, online: false };
+    const c = state.contacts[activeChatId] || { name: activeChatId, handle: activeChatId, online: false, bio: '' };
     titleEl.textContent = c.name;
-    subEl.textContent = c.typing ? 'digitando...' : (c.online ? 'online' : 'offline • ' + c.handle);
+    if (c.typing) {
+      subEl.textContent = 'digitando...';
+    } else if (c.online) {
+      subEl.textContent = c.bio ? `online • ${c.bio}` : 'online';
+    } else {
+      subEl.textContent = c.bio ? `${c.bio} • ${c.handle}` : 'offline • ' + c.handle;
+    }
     avEl.innerHTML = c.avatar
       ? `<img src="${c.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
       : escapeHtml(c.name[0].toUpperCase());
@@ -2889,11 +3049,38 @@ function toggleChatDropdown() {
   }
   const isGroup = !!state.groups[activeChatId];
   if (isGroup) {
-    menu.innerHTML = `<div class="dropdown-item" onclick="openChatDetails()">Configurações do Grupo</div>`;
+    menu.innerHTML = `<div class="dropdown-item" onclick="document.getElementById('chatDropdown').classList.remove('open'); openChatDetails()">Configurações do Grupo</div>`;
   } else {
-    menu.innerHTML = `<div class="dropdown-item" style="color:var(--danger)" onclick="blockCurrentContact()">Bloquear Contato</div>`;
+    menu.innerHTML = `
+      <div class="dropdown-item" onclick="document.getElementById('chatDropdown').classList.remove('open'); openContactInfoModal('${activeChatId}')">Ver Recado / Perfil</div>
+      <div class="dropdown-item" style="color:var(--danger)" onclick="blockCurrentContact()">Bloquear Contato</div>
+    `;
   }
   menu.classList.add('open');
+}
+
+function openContactInfoModal(handle) {
+  const c = state.contacts[handle];
+  if (!c) return;
+  const av = c.avatar
+    ? `<img src="${c.avatar}" style="width:64px;height:64px;border-radius:50%;object-fit:cover">`
+    : `<div class="avatar" style="width:64px;height:64px;font-size:24px">${escapeHtml((c.name || '?')[0].toUpperCase())}</div>`;
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      ${av}
+      <div>
+        <div style="font-size:17px;font-weight:700">${escapeHtml(c.name)}</div>
+        <div style="font-size:12.5px;color:var(--text-secondary)">${escapeHtml(c.handle)} • ${c.online ? 'Online' : 'Offline'}</div>
+      </div>
+    </div>
+    <div style="background:var(--bg-surface);border:1px solid var(--border-color);border-radius:10px;padding:10px;margin-bottom:14px">
+      <div class="field-label" style="margin-bottom:3px">Recado</div>
+      <div style="font-size:13.5px">${escapeHtml(c.bio || 'Disponível no EcoZap')}</div>
+    </div>
+    <button class="btn btn-primary" onclick="closeModal()">Fechar</button>
+  `;
+  openModal();
 }
 
 function blockCurrentContact() {
@@ -2911,7 +3098,10 @@ function blockCurrentContact() {
 }
 
 function openChatDetails() {
-  if (!state.groups[activeChatId]) return;
+  if (!state.groups[activeChatId]) {
+    openContactInfoModal(activeChatId);
+    return;
+  }
   const grp = state.groups[activeChatId];
   const isOwner = grp.owner === state.user.handle;
 
@@ -3320,8 +3510,17 @@ function linkifyText(raw) {
 
 function renderMessages() {
   const area = document.getElementById('messagesArea');
-  const list = [...(state.messages[activeChatId] || [])].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  const searchQ = (document.getElementById('inChatSearchInput')?.value || '').trim().toLowerCase();
+  const fullList = [...(state.messages[activeChatId] || [])].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  const list = searchQ
+    ? fullList.filter(m => (m.type === 'text' && (m.text || '').toLowerCase().includes(searchQ)) || (m.senderName || m.sender || '').toLowerCase().includes(searchQ))
+    : fullList;
   const isGroup = !!state.groups[activeChatId];
+
+  if (!list.length && searchQ) {
+    area.innerHTML = `<div style="padding:24px;text-align:center;color:var(--text-secondary);font-size:13.5px">Nenhuma mensagem encontrada para "${escapeHtml(searchQ)}".</div>`;
+    return;
+  }
 
   area.innerHTML = list.map(m => {
     const isOut = m.sender === state.user.handle;
@@ -3386,6 +3585,15 @@ function renderMessages() {
       `;
     }
 
+    const reactionsObj = m.reactions || {};
+    const reactionChips = Object.entries(reactionsObj)
+      .filter(([, users]) => Array.isArray(users) && users.length > 0)
+      .map(([emoji, users]) => {
+        const mine = users.includes(state.user.handle);
+        return `<button type="button" class="msg-reaction-chip ${mine ? 'mine' : ''}" onclick="event.stopPropagation(); sendMessageReaction('${m.id}', '${emoji}')"><span>${emoji}</span><span>${users.length}</span></button>`;
+      }).join('');
+    const reactionsHtml = reactionChips ? `<div class="msg-reactions-row">${reactionChips}</div>` : '';
+
     const ticks = isOut && !isGroup ? (m.read ? '✓✓' : '✓') : '';
     const editedTag = m.edited ? 'editada • ' : '';
 
@@ -3403,11 +3611,38 @@ function renderMessages() {
           ${contentHtml}
           <div class="msg-meta">${editedTag}${formatTime(m.timestamp)} ${ticks}</div>
         </div>
+        ${reactionsHtml}
       </div>
     `;
   }).join('');
 
-  area.scrollTop = area.scrollHeight;
+  if (!searchQ) {
+    area.scrollTop = area.scrollHeight;
+  }
+}
+
+function sendMessageReaction(msgId, emoji) {
+  if (!activeChatId || !msgId || !emoji) return;
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId);
+  if (!msg) return;
+
+  applyReactionLocal(msg, emoji, state.user.handle);
+  saveState();
+  closeModal();
+  renderMessages();
+
+  const isGroup = !!state.groups[activeChatId];
+  const pkt = {
+    type: 'REACT_MSG',
+    isGroup,
+    chatId: activeChatId,
+    msgId,
+    emoji,
+    actor: state.user.handle
+  };
+  if (isGroup) broadcastGroupPacket(activeChatId, pkt);
+  else sendP2P(activeChatId, pkt);
 }
 
 let longPressTimer = null;
@@ -3431,6 +3666,12 @@ function openMessageContextMenu(msgId) {
   const isModOrOwner = grp && (grp.owner === state.user.handle || (grp.mods || []).includes(state.user.handle));
   const canDeleteAll = isMine || isModOrOwner;
   const isStickerOrGif = msg.type === 'sticker' || msg.type === 'gif';
+
+  const reactStripHtml = `
+    <div class="quick-react-strip">
+      ${QUICK_REACTIONS.map(em => `<button type="button" class="quick-react-btn" onclick="sendMessageReaction('${msg.id}', '${em}')">${em}</button>`).join('')}
+    </div>
+  `;
 
   let buttons = `<button class="action-list-btn" onclick="startReplyMessage('${msg.id}')">↩️ Responder</button>`;
 
@@ -3457,6 +3698,7 @@ function openMessageContextMenu(msgId) {
 
   document.getElementById('genericModalBox').innerHTML = `
     <div class="modal-title">Opções</div>
+    ${reactStripHtml}
     ${buttons}
   `;
   openModal();
@@ -4172,11 +4414,13 @@ function cleanupCallUI() {
 }
 
 /* =========================================================
-   9. CONFIGURAÇÕES, TEMAS, CRIADOR DE FIGURINHA/GIF E CACHE
+   9. CONFIGURAÇÕES, RECADO, TEMAS, FIGURINHAS & CACHE
 ========================================================= */
 function openSettings() {
+  state.user.bio = state.user.bio || 'Disponível no EcoZap';
   document.getElementById('setProfileName').textContent = state.user.name;
   document.getElementById('setProfileHandle').textContent = state.user.handle;
+  document.getElementById('setProfileBio').textContent = state.user.bio;
   document.getElementById('setProfileGmail').textContent = state.user.gmail || 'Não cadastrado';
   document.getElementById('inviteLinkPreview').textContent = buildInviteUrl();
   document.getElementById('themeSelect').value = state.settings.theme;
@@ -4187,6 +4431,41 @@ function openSettings() {
   renderBlockedList();
   updateStorageCounter();
   showScreen('screenSettings');
+}
+
+function openBioModal() {
+  const currentBio = state.user?.bio || 'Disponível no EcoZap';
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Editar Recado / Status</div>
+    <label class="field-label">Seu recado (até 90 caracteres)</label>
+    <input id="modalBioInput" class="input-ctrl" type="text" maxlength="90" placeholder="Ex: Só no P2P hoje" value="${escapeHtml(currentBio)}">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmBioModal()">Salvar</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmBioModal() {
+  const bio = (document.getElementById('modalBioInput').value || '').trim() || 'Disponível no EcoZap';
+  state.user.bio = bio;
+  saveState();
+  closeModal();
+  const bioEl = document.getElementById('setProfileBio');
+  if (bioEl) bioEl.textContent = bio;
+  Object.keys(connections).forEach(h => {
+    sendP2P(h, {
+      type: 'PROFILE_SYNC',
+      user: {
+        handle: state.user.handle,
+        name: state.user.name,
+        bio: state.user.bio,
+        avatar: state.user.avatar || ''
+      }
+    });
+  });
+  showToast('Recado atualizado!');
 }
 
 function buildInviteUrl() {
@@ -4234,7 +4513,7 @@ function changeAvatar(input) {
     saveState();
     updateFabAvatar();
     Object.keys(connections).forEach(h => {
-      sendP2P(h, { type: 'PROFILE_SYNC', user: { handle: state.user.handle, name: state.user.name, avatar: dataUrl } });
+      sendP2P(h, { type: 'PROFILE_SYNC', user: { handle: state.user.handle, name: state.user.name, bio: state.user.bio || '', avatar: dataUrl } });
     });
     showToast('Foto de perfil atualizada!');
   });
