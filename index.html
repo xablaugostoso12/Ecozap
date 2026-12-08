@@ -563,7 +563,7 @@
     border-radius: 10px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.22);
     z-index: 40;
-    min-width: 190px;
+    min-width: 205px;
     display: none;
     overflow: hidden;
   }
@@ -599,7 +599,7 @@
   .msg-row {
     display: flex;
     flex-direction: column;
-    max-width: 82%;
+    max-width: 84%;
     user-select: none;
   }
   .msg-row.out {
@@ -620,6 +620,7 @@
     word-break: break-word;
     box-shadow: 0 1px 1px rgba(0,0,0,0.08);
     position: relative;
+    min-width: 160px;
   }
   .msg-row.out .msg-bubble {
     background: var(--bubble-out);
@@ -628,12 +629,82 @@
     background: transparent !important;
     box-shadow: none !important;
     padding: 2px;
+    min-width: 0;
   }
   .msg-sender {
     font-size: 11.5px;
     font-weight: 700;
     color: var(--accent);
-    margin-bottom: 2px;
+    margin-bottom: 3px;
+  }
+
+  /* ENQUETE NO CHAT */
+  .poll-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 225px;
+    max-width: 280px;
+  }
+  .poll-question {
+    font-weight: 700;
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+  .poll-meta-tag {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .poll-opt-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border-color);
+    background: rgba(0, 0, 0, 0.04);
+    color: var(--bubble-text);
+    border-radius: 8px;
+    padding: 7px 9px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  body.dark-theme .poll-opt-btn {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .poll-opt-btn.voted {
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .poll-opt-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    position: relative;
+    z-index: 1;
+  }
+  .poll-bar-bg {
+    height: 5px;
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 5px;
+    position: relative;
+    z-index: 1;
+  }
+  .poll-bar-fill {
+    height: 100%;
+    background: var(--accent);
+  }
+  .poll-winner-box {
+    margin-top: 2px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(0, 168, 132, 0.14);
+    border: 1px solid var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
   }
 
   .msg-reactions-row {
@@ -1086,7 +1157,7 @@
     border-radius: 14px;
     padding: 16px;
     width: 100%;
-    max-width: 380px;
+    max-width: 390px;
     max-height: 85dvh;
     overflow-y: auto;
   }
@@ -1250,7 +1321,7 @@
 <div id="screenAuth" class="screen">
   <div class="auth-box">
     <div class="logo-title">EcoZap</div>
-    <div class="logo-sub">Conexão direta P2P • 100% Local • v1.2</div>
+    <div class="logo-sub">Conexão direta P2P • 100% Local • v2.0</div>
 
     <div class="auth-tabs">
       <button id="tabAuthLogin" type="button" class="auth-tab active" onclick="switchAuthMode('login')">Entrar</button>
@@ -1321,7 +1392,6 @@
     <div id="sentRequestsList"></div>
   </div>
 
-  <!-- Barra inferior: Chat à esquerda | Solicitações no meio | Espaço à direita para Configurações -->
   <div class="home-bottom-nav">
     <button id="navBtnChat" type="button" class="home-nav-btn active" onclick="switchHomeTab('chat')">
       <span>💬</span>
@@ -1334,7 +1404,6 @@
     </button>
   </div>
 
-  <!-- Foto de perfil no canto inferior direito -> Configurações -->
   <div id="fabProfile" class="fab-profile" onclick="openSettings()" title="Configurações"></div>
 </div>
 
@@ -1348,6 +1417,7 @@
       <div id="chatHeadSub" class="chat-head-sub">offline</div>
     </div>
     <div class="chat-head-btns">
+      <button id="btnCreatePollInChat" class="head-icon" style="display:none" onclick="openCreatePollModal()" title="Criar Enquete">📊</button>
       <button id="btnSearchInChat" class="head-icon" onclick="toggleInChatSearch()" title="Buscar na conversa">🔍</button>
       <button id="btnAudioCall" class="head-icon" onclick="startCall(false)" title="Chamada de Voz">📞</button>
       <button id="btnVideoCall" class="head-icon" onclick="startCall(true)" title="Videochamada">📹</button>
@@ -1403,6 +1473,7 @@
   <input type="file" id="inputPhotoVid" accept="image/*,video/*" style="display:none" onchange="handleMediaSelected(this)">
   <input type="file" id="inputAnyFile" style="display:none" onchange="handleLargeFileSelected(this)">
   <input type="file" id="inputAudioCapture" accept="audio/*" capture="microphone" style="display:none" onchange="handleCapturedAudioFile(this)">
+  <input type="file" id="inputGroupAvatar" accept="image/*" style="display:none" onchange="handleGroupAvatarSelected(this)">
 </div>
 
 <!-- 4. TELA DE CONFIGURAÇÕES -->
@@ -1412,7 +1483,6 @@
     <span>Configurações</span>
   </div>
   <div class="scroll-body">
-    <!-- Perfil & Convite -->
     <div class="card-section">
       <div class="section-title">Perfil e Convite P2P</div>
       <div class="setting-row">
@@ -1446,7 +1516,6 @@
       </div>
     </div>
 
-    <!-- Aparência & Temas -->
     <div class="card-section">
       <div class="section-title">Aparência e Fundo</div>
       <div class="setting-row">
@@ -1472,7 +1541,6 @@
       </div>
     </div>
 
-    <!-- Criar Figurinhas e GIFs (com Áudio) -->
     <div class="card-section">
       <div class="section-title">Criar Figurinhas e GIFs</div>
       <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">
@@ -1497,7 +1565,6 @@
       <button class="btn btn-primary" onclick="saveCreatedStickerOrGif()">Salvar na Coleção</button>
     </div>
 
-    <!-- Privacidade -->
     <div class="card-section">
       <div class="section-title">Privacidade</div>
       <div class="setting-row">
@@ -1521,13 +1588,11 @@
       </div>
     </div>
 
-    <!-- Contatos Bloqueados -->
     <div class="card-section">
       <div class="section-title">Contatos Bloqueados</div>
       <div id="blockedListContainer"></div>
     </div>
 
-    <!-- Armazenamento e Desempenho -->
     <div class="card-section">
       <div class="section-title">Armazenamento e Desempenho</div>
       <div class="setting-row">
@@ -1556,7 +1621,6 @@
       </div>
     </div>
 
-    <!-- Sessão / Sair da Conta -->
     <div class="card-section">
       <div class="section-title">Sessão</div>
       <div class="setting-row">
@@ -1613,6 +1677,7 @@
 const STORAGE_KEY = 'ecozap_state_v1';
 const SESSION_INVITE_KEY = 'ecozap_pending_invite';
 const DB_NAME = 'ecozap_files_db';
+const MAX_GROUP_MEMBERS = 50;
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 const DEFAULT_STICKERS = [
   { id: 'st_1', kind: 'sticker', emoji: '😂' },
@@ -1652,13 +1717,14 @@ let peer = null;
 let connections = {};
 const pendingOutbox = {};
 let heartbeatTimer = null;
+let pollWatchTimer = null;
 let activeChatId = null;
 let activeDrawerTab = 'stickers';
 let pendingAddHandle = null;
 let replyingToMsg = null;
 let inChatSearchOpen = false;
 
-// Player único de áudio de chat / figurinha (clique único pausa/retoma)
+// Player único de áudio de chat / figurinha
 let activeAudioEl = null;
 let activeAudioKey = null;
 
@@ -1769,6 +1835,12 @@ function loadState() {
       };
     } catch (e) {}
   }
+  Object.keys(state.groups || {}).forEach(gid => {
+    const g = state.groups[gid];
+    g.mods = Array.isArray(g.mods) ? g.mods : [];
+    g.allowedMembers = Array.isArray(g.allowedMembers) ? g.allowedMembers : [];
+    g.members = Array.isArray(g.members) ? g.members : [];
+  });
   Object.keys(state.contacts || {}).forEach(h => {
     state.contacts[h].online = false;
     state.contacts[h].typing = false;
@@ -2014,6 +2086,7 @@ function enterApp(shouldCheckGmail = false) {
   initPeer();
   purgeExpiredMessages();
   setInterval(purgeExpiredMessages, 30000);
+  startPollWatcher();
 
   if (!pendingAddHandle) {
     const savedInvite = sessionStorage.getItem(SESSION_INVITE_KEY);
@@ -2351,8 +2424,9 @@ function handleIncomingPacket(fromHandle, pkt) {
     const msg = pkt.msg;
     const chatId = msg.isGroup ? msg.chatId : senderKey;
     if (!msg.isGroup && !state.contacts[chatId]) return;
+    if (msg.isGroup && (!state.groups[chatId] || !state.groups[chatId].members.includes(state.user.handle))) return;
 
-    if (msg.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+    if (msg.isGroup && isGroupOwnerOrMod(state.groups[chatId], state.user.handle)) {
       if (!canUserWriteInGroup(state.groups[chatId], senderKey)) return;
       broadcastGroupPacket(chatId, pkt, senderKey);
     }
@@ -2372,6 +2446,43 @@ function handleIncomingPacket(fromHandle, pkt) {
     return;
   }
 
+  if (pkt.type === 'POLL_VOTE') {
+    const chatId = pkt.chatId;
+    const grp = state.groups[chatId];
+    if (!grp || !grp.members.includes(state.user.handle)) return;
+
+    const list = state.messages[chatId] || [];
+    const target = list.find(m => m.id === pkt.msgId && m.type === 'poll');
+    if (target && target.pollData) {
+      applyVoteToPollLocal(target.pollData, normalizeHandle(pkt.voter || senderKey), pkt.optionIndex);
+      if (isGroupOwnerOrMod(grp, state.user.handle)) {
+        broadcastGroupPacket(chatId, {
+          type: 'POLL_SYNC',
+          chatId,
+          msgId: target.id,
+          pollData: target.pollData
+        }, senderKey);
+      }
+      saveState();
+      if (activeChatId === chatId) renderMessages();
+    }
+    return;
+  }
+
+  if (pkt.type === 'POLL_SYNC') {
+    const chatId = pkt.chatId;
+    const grp = state.groups[chatId];
+    if (!grp || !grp.members.includes(state.user.handle)) return;
+    const list = state.messages[chatId] || [];
+    const target = list.find(m => m.id === pkt.msgId && m.type === 'poll');
+    if (target && pkt.pollData) {
+      target.pollData = pkt.pollData;
+      saveState();
+      if (activeChatId === chatId) renderMessages();
+    }
+    return;
+  }
+
   if (pkt.type === 'READ_ACK') {
     const list = state.messages[senderKey] || [];
     list.forEach(m => { if (m.sender === state.user.handle) m.read = true; });
@@ -2382,7 +2493,7 @@ function handleIncomingPacket(fromHandle, pkt) {
 
   if (pkt.type === 'EDIT_MSG') {
     const chatId = pkt.isGroup ? pkt.chatId : senderKey;
-    if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+    if (pkt.isGroup && isGroupOwnerOrMod(state.groups[chatId], state.user.handle)) {
       broadcastGroupPacket(chatId, pkt, senderKey);
     }
     const list = state.messages[chatId] || [];
@@ -2400,7 +2511,7 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (pkt.type === 'REACT_MSG') {
     const chatId = pkt.isGroup ? pkt.chatId : senderKey;
     const actor = normalizeHandle(pkt.actor || senderKey);
-    if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+    if (pkt.isGroup && isGroupOwnerOrMod(state.groups[chatId], state.user.handle)) {
       broadcastGroupPacket(chatId, pkt, senderKey);
     }
     const list = state.messages[chatId] || [];
@@ -2416,7 +2527,7 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (pkt.type === 'DELETE_ALL') {
     const chatId = pkt.isGroup ? pkt.chatId : senderKey;
     const grp = pkt.isGroup ? state.groups[chatId] : null;
-    if (grp && grp.owner === state.user.handle) {
+    if (grp && isGroupOwnerOrMod(grp, state.user.handle)) {
       broadcastGroupPacket(chatId, pkt, senderKey);
     }
     const list = state.messages[chatId] || [];
@@ -2424,7 +2535,7 @@ function handleIncomingPacket(fromHandle, pkt) {
     if (idx !== -1) {
       const target = list[idx];
       const allowed = target.sender === senderKey ||
-        (grp && (grp.owner === senderKey || (grp.mods || []).includes(senderKey)));
+        (grp && isGroupOwnerOrMod(grp, senderKey));
       if (allowed) {
         list.splice(idx, 1);
         saveState();
@@ -2437,15 +2548,38 @@ function handleIncomingPacket(fromHandle, pkt) {
 
   if (pkt.type === 'GROUP_SYNC') {
     const grp = pkt.group;
-    if (grp && grp.members.includes(state.user.handle)) {
-      state.groups[grp.id] = grp;
-      saveState();
-      renderChatList();
-      if (activeChatId === grp.id) {
-        updateChatHeader();
-        applyGroupWritePermissions();
-      }
+    if (!grp || !grp.id) return;
+    if (!grp.members.includes(state.user.handle)) {
+      handleRemovedFromGroupLocal(grp.id);
+      return;
     }
+    const prevGrp = state.groups[grp.id];
+    state.groups[grp.id] = {
+      ...grp,
+      mods: Array.isArray(grp.mods) ? grp.mods : [],
+      allowedMembers: Array.isArray(grp.allowedMembers) ? grp.allowedMembers : [],
+      members: Array.from(new Set(grp.members)).slice(0, MAX_GROUP_MEMBERS)
+    };
+    if (prevGrp && isGroupOwnerOrMod(state.groups[grp.id], state.user.handle)) {
+      broadcastGroupPacket(grp.id, { type: 'GROUP_SYNC', group: state.groups[grp.id] }, senderKey);
+    }
+    saveState();
+    renderChatList();
+    if (activeChatId === grp.id) {
+      updateChatHeader();
+      applyGroupWritePermissions();
+    }
+    return;
+  }
+
+  if (pkt.type === 'GROUP_DELETE') {
+    const gid = pkt.groupId;
+    if (!gid) return;
+    const grp = state.groups[gid];
+    if (grp && isGroupOwnerOrMod(grp, state.user.handle)) {
+      broadcastGroupPacket(gid, pkt, senderKey);
+    }
+    handleRemovedFromGroupLocal(gid, 'Um grupo foi excluído pelo dono.');
     return;
   }
 
@@ -2464,7 +2598,7 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (pkt.type === 'FILE_START') {
     const chatId = pkt.isGroup ? pkt.chatId : senderKey;
     if (!pkt.isGroup && !state.contacts[chatId]) return;
-    if (pkt.isGroup && state.groups[chatId]?.owner === state.user.handle) {
+    if (pkt.isGroup && isGroupOwnerOrMod(state.groups[chatId], state.user.handle)) {
       broadcastGroupPacket(chatId, pkt, senderKey);
     }
     const msgId = pkt.msgId;
@@ -2495,7 +2629,7 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (pkt.type === 'FILE_CHUNK') {
     const buf = incomingFileBuffers[pkt.transferId];
     if (!buf) return;
-    if (pkt.isGroup && state.groups[buf.chatId]?.owner === state.user.handle) {
+    if (pkt.isGroup && isGroupOwnerOrMod(state.groups[buf.chatId], state.user.handle)) {
       broadcastGroupPacket(buf.chatId, pkt, senderKey);
     }
     buf.chunks.push(pkt.chunk);
@@ -2508,7 +2642,7 @@ function handleIncomingPacket(fromHandle, pkt) {
   if (pkt.type === 'FILE_END') {
     const buf = incomingFileBuffers[pkt.transferId];
     if (!buf) return;
-    if (pkt.isGroup && state.groups[buf.chatId]?.owner === state.user.handle) {
+    if (pkt.isGroup && isGroupOwnerOrMod(state.groups[buf.chatId], state.user.handle)) {
       broadcastGroupPacket(buf.chatId, pkt, senderKey);
     }
     const fullBlob = new Blob(buf.chunks, { type: buf.meta.mime || 'application/octet-stream' });
@@ -2524,6 +2658,26 @@ function handleIncomingPacket(fromHandle, pkt) {
 /* =========================================================
    3. SOLICITAÇÕES DE CONTATO, CONTATOS E GRUPOS
 ========================================================= */
+function isGroupOwnerOrMod(grp, handle) {
+  if (!grp || !handle) return false;
+  return grp.owner === handle || (Array.isArray(grp.mods) && grp.mods.includes(handle));
+}
+
+function handleRemovedFromGroupLocal(groupId, toastMsg = '') {
+  if (!state.groups[groupId]) return;
+  delete state.groups[groupId];
+  delete state.messages[groupId];
+  delete state.unread[groupId];
+  saveState();
+  if (activeChatId === groupId) {
+    closeModal();
+    closeChat();
+  } else {
+    renderChatList();
+  }
+  if (toastMsg) showToast(toastMsg);
+}
+
 function switchHomeTab(tab) {
   activeHomeTab = tab === 'requests' ? 'requests' : 'chat';
   const isReq = activeHomeTab === 'requests';
@@ -2706,6 +2860,7 @@ function confirmAddContactModal() {
 
 function openCreateGroupModal() {
   const contactKeys = Object.keys(state.contacts).filter(h => !state.contacts[h].blocked);
+  const maxSelectable = MAX_GROUP_MEMBERS - 1;
   const checksHtml = contactKeys.length
     ? contactKeys.map(h => `
         <label class="check-row" style="margin-bottom:8px">
@@ -2717,10 +2872,10 @@ function openCreateGroupModal() {
 
   const box = document.getElementById('genericModalBox');
   box.innerHTML = `
-    <div class="modal-title">Criar Novo Grupo</div>
+    <div class="modal-title">Criar Novo Grupo (máx. ${MAX_GROUP_MEMBERS} membros)</div>
     <label class="field-label">Nome do Grupo</label>
     <input id="grpNameInput" class="input-ctrl" placeholder="Ex: Galera do EcoZap">
-    <label class="field-label">Selecionar Membros</label>
+    <label class="field-label">Selecionar Membros (até ${maxSelectable})</label>
     <div style="max-height:170px;overflow-y:auto;margin-bottom:12px">${checksHtml}</div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
@@ -2737,7 +2892,7 @@ function confirmCreateGroup() {
     return;
   }
   const selected = Array.from(document.querySelectorAll('.grp-member-chk:checked')).map(c => c.value);
-  const members = Array.from(new Set([state.user.handle, ...selected]));
+  const members = Array.from(new Set([state.user.handle, ...selected])).slice(0, MAX_GROUP_MEMBERS);
   const id = 'grp_' + Date.now();
 
   const grp = {
@@ -2747,7 +2902,6 @@ function confirmCreateGroup() {
     owner: state.user.handle,
     mods: [],
     members,
-    allowMembersWrite: true,
     restrictedMode: false,
     allowedMembers: []
   };
@@ -2762,13 +2916,299 @@ function confirmCreateGroup() {
 
 function canUserWriteInGroup(grp, handle) {
   if (!grp) return false;
+  if (!Array.isArray(grp.members) || !grp.members.includes(handle)) return false;
   if (grp.owner === handle) return true;
   if ((grp.mods || []).includes(handle)) return true;
-  if (!grp.allowMembersWrite) return false;
   if (grp.restrictedMode) {
     return (grp.allowedMembers || []).includes(handle);
   }
   return true;
+}
+
+function editGroupNameModal(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp || !isGroupOwnerOrMod(grp, state.user.handle)) return;
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Editar Nome do Grupo</div>
+    <label class="field-label">Novo nome</label>
+    <input id="editGrpNameInput" class="input-ctrl" maxlength="60" value="${escapeHtml(grp.name)}">
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="openChatDetails()">Voltar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmEditGroupName('${groupId}')">Salvar</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmEditGroupName(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp || !isGroupOwnerOrMod(grp, state.user.handle)) return;
+  const newName = (document.getElementById('editGrpNameInput').value || '').trim();
+  if (!newName) {
+    showToast('Digite um nome válido para o grupo.');
+    return;
+  }
+  grp.name = newName;
+  saveState();
+  broadcastGroupPacket(groupId, { type: 'GROUP_SYNC', group: grp });
+  updateChatHeader();
+  renderChatList();
+  showToast('Nome do grupo atualizado!');
+  openChatDetails();
+}
+
+function triggerGroupAvatarPick(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp || !isGroupOwnerOrMod(grp, state.user.handle)) return;
+  const inp = document.getElementById('inputGroupAvatar');
+  inp.dataset.groupId = groupId;
+  inp.click();
+}
+
+function handleGroupAvatarSelected(input) {
+  const file = input.files && input.files[0];
+  const groupId = input.dataset.groupId;
+  input.value = '';
+  if (!file || !groupId) return;
+  const grp = state.groups[groupId];
+  if (!grp || !isGroupOwnerOrMod(grp, state.user.handle)) return;
+
+  compressImageFile(file, 260, 0.78, (dataUrl) => {
+    grp.avatar = dataUrl;
+    saveState();
+    broadcastGroupPacket(groupId, { type: 'GROUP_SYNC', group: grp });
+    updateChatHeader();
+    renderChatList();
+    showToast('Foto do grupo atualizada!');
+    if (document.getElementById('genericModal').classList.contains('open')) {
+      openChatDetails();
+    }
+  });
+}
+
+function openAddMemberToGroupModal(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp || !isGroupOwnerOrMod(grp, state.user.handle)) return;
+  const spotsLeft = MAX_GROUP_MEMBERS - grp.members.length;
+  if (spotsLeft <= 0) {
+    showToast(`O grupo já atingiu o limite de ${MAX_GROUP_MEMBERS} membros.`);
+    return;
+  }
+
+  const available = Object.keys(state.contacts)
+    .filter(h => !state.contacts[h].blocked && !grp.members.includes(h));
+
+  const listHtml = available.length
+    ? available.map(h => `
+        <label class="check-row" style="margin-bottom:8px">
+          <input type="checkbox" class="add-grp-member-chk" value="${h}">
+          <span>${escapeHtml(state.contacts[h].name)} (${h})</span>
+        </label>
+      `).join('')
+    : '<p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">Todos os seus contatos já estão neste grupo.</p>';
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Adicionar Membros (${grp.members.length}/${MAX_GROUP_MEMBERS})</div>
+    <div style="max-height:190px;overflow-y:auto;margin-bottom:12px">${listHtml}</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="openChatDetails()">Voltar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmAddMembersToGroup('${groupId}')">Adicionar</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmAddMembersToGroup(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp || !isGroupOwnerOrMod(grp, state.user.handle)) return;
+
+  const spotsLeft = MAX_GROUP_MEMBERS - grp.members.length;
+  const chosen = Array.from(document.querySelectorAll('.add-grp-member-chk:checked')).map(c => c.value);
+  if (!chosen.length) {
+    showToast('Selecione pelo menos um contato.');
+    return;
+  }
+  if (chosen.length > spotsLeft) {
+    showToast(`Só restam ${spotsLeft} vaga(s) neste grupo (máx. ${MAX_GROUP_MEMBERS}).`);
+    return;
+  }
+
+  grp.members = Array.from(new Set([...grp.members, ...chosen])).slice(0, MAX_GROUP_MEMBERS);
+  saveState();
+  broadcastGroupPacket(groupId, { type: 'GROUP_SYNC', group: grp });
+  updateChatHeader();
+  renderChatList();
+  showToast('Membro(s) adicionado(s) ao grupo!');
+  openChatDetails();
+}
+
+function kickMemberFromGroup(groupId, targetHandle) {
+  const grp = state.groups[groupId];
+  if (!grp || targetHandle === grp.owner) return;
+  const amOwner = grp.owner === state.user.handle;
+  const amMod = (grp.mods || []).includes(state.user.handle);
+  const targetIsMod = (grp.mods || []).includes(targetHandle);
+
+  if (!amOwner && (!amMod || targetIsMod)) {
+    showToast('Você não tem permissão para expulsar este membro.');
+    return;
+  }
+
+  grp.members = grp.members.filter(m => m !== targetHandle);
+  grp.mods = (grp.mods || []).filter(m => m !== targetHandle);
+  grp.allowedMembers = (grp.allowedMembers || []).filter(m => m !== targetHandle);
+
+  saveState();
+  sendP2P(targetHandle, { type: 'GROUP_SYNC', group: grp });
+  broadcastGroupPacket(groupId, { type: 'GROUP_SYNC', group: grp });
+  updateChatHeader();
+  renderChatList();
+  showToast(`${targetHandle} foi expulso do grupo.`);
+  openChatDetails();
+}
+
+function openLeaveGroupModal(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp) return;
+
+  const isOwner = grp.owner === state.user.handle;
+  const otherMembers = grp.members.filter(m => m !== state.user.handle);
+
+  if (!isOwner || otherMembers.length === 0) {
+    document.getElementById('genericModalBox').innerHTML = `
+      <div class="modal-title">Sair do Grupo</div>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.45">
+        ${otherMembers.length === 0
+          ? 'Você é o último membro. Ao sair, o grupo será encerrado para você.'
+          : 'Deseja realmente sair do grupo "' + escapeHtml(grp.name) + '"?'}
+      </p>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary" style="flex:1" onclick="openChatDetails()">Cancelar</button>
+        <button class="btn btn-danger" style="flex:1" onclick="confirmLeaveGroup('${groupId}', '')">Sair</button>
+      </div>
+    `;
+    openModal();
+    return;
+  }
+
+  const optionsHtml = `
+    <label class="check-row" style="margin-bottom:8px">
+      <input type="radio" name="nextOwnerChoice" value="" checked>
+      <span>Não escolher (passar automaticamente para um adm ou membro)</span>
+    </label>
+  ` + otherMembers.map(m => {
+    const tag = (grp.mods || []).includes(m) ? ' [adm]' : '';
+    return `
+      <label class="check-row" style="margin-bottom:8px">
+        <input type="radio" name="nextOwnerChoice" value="${m}">
+        <span>${escapeHtml(m)}${tag}</span>
+      </label>
+    `;
+  }).join('');
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Sair do Grupo • Escolher Dono (Opcional)</div>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;line-height:1.4">
+      Se quiser, escolha quem assume como Dono. Se deixar automático, o sistema escolhe na hora:
+    </p>
+    <div style="max-height:190px;overflow-y:auto;margin-bottom:14px">${optionsHtml}</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="openChatDetails()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="submitOwnerLeaveGroup('${groupId}')">Confirmar Saída</button>
+    </div>
+  `;
+  openModal();
+}
+
+function submitOwnerLeaveGroup(groupId) {
+  const selectedRadio = document.querySelector('input[name="nextOwnerChoice"]:checked');
+  const chosenOwner = selectedRadio ? selectedRadio.value : '';
+  confirmLeaveGroup(groupId, chosenOwner);
+}
+
+function confirmLeaveGroup(groupId, chosenOwnerHandle) {
+  const grp = state.groups[groupId];
+  if (!grp) return;
+
+  const me = state.user.handle;
+  const wasOwner = grp.owner === me;
+  const remaining = grp.members.filter(m => m !== me);
+
+  if (remaining.length > 0 && wasOwner) {
+    let newOwner = chosenOwnerHandle && remaining.includes(chosenOwnerHandle) ? chosenOwnerHandle : '';
+    if (!newOwner) {
+      const firstMod = remaining.find(m => (grp.mods || []).includes(m));
+      newOwner = firstMod || remaining[0];
+    }
+    grp.owner = newOwner;
+    grp.mods = (grp.mods || []).filter(m => m !== newOwner && m !== me);
+  } else {
+    grp.mods = (grp.mods || []).filter(m => m !== me);
+  }
+
+  grp.members = remaining;
+  grp.allowedMembers = (grp.allowedMembers || []).filter(m => m !== me);
+
+  const updatedGrpCopy = { ...grp };
+  delete state.groups[groupId];
+  delete state.messages[groupId];
+  delete state.unread[groupId];
+  saveState();
+
+  updatedGrpCopy.members.forEach(mHandle => {
+    sendP2P(mHandle, { type: 'GROUP_SYNC', group: updatedGrpCopy });
+  });
+
+  closeModal();
+  if (activeChatId === groupId) {
+    closeChat();
+  } else {
+    renderChatList();
+  }
+  showToast('Você saiu do grupo.');
+}
+
+function openDeleteGroupModal(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp || grp.owner !== state.user.handle) return;
+
+  document.getElementById('genericModalBox').innerHTML = `
+    <div class="modal-title">Excluir Grupo</div>
+    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.45">
+      Tem certeza que deseja excluir permanentemente o grupo "<strong>${escapeHtml(grp.name)}</strong>"? Isso apagará o grupo para todos os membros.
+    </p>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="openChatDetails()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="confirmDeleteGroup('${groupId}')">Excluir Grupo</button>
+    </div>
+  `;
+  openModal();
+}
+
+function confirmDeleteGroup(groupId) {
+  const grp = state.groups[groupId];
+  if (!grp || grp.owner !== state.user.handle) return;
+
+  const membersSnapshot = [...grp.members];
+  delete state.groups[groupId];
+  delete state.messages[groupId];
+  delete state.unread[groupId];
+  saveState();
+
+  membersSnapshot.forEach(mHandle => {
+    if (mHandle !== state.user.handle) {
+      sendP2P(mHandle, { type: 'GROUP_DELETE', groupId });
+    }
+  });
+
+  closeModal();
+  if (activeChatId === groupId) {
+    closeChat();
+  } else {
+    renderChatList();
+  }
+  showToast('Grupo excluído!');
 }
 
 /* =========================================================
@@ -2806,7 +3246,7 @@ function renderChatList() {
       id: g.id,
       isGroup: true,
       name: g.name,
-      sub: 'Grupo • ' + g.members.length + ' membros',
+      sub: 'Grupo • ' + g.members.length + '/' + MAX_GROUP_MEMBERS + ' membros',
       bio: '',
       avatar: g.avatar,
       online: false,
@@ -2854,6 +3294,7 @@ function renderChatList() {
 function formatMsgPreview(msg) {
   if (!msg) return '';
   if (msg.type === 'text') return msg.text;
+  if (msg.type === 'poll') return '📊 Enquete: ' + (msg.pollData?.question || '');
   if (msg.type === 'image') return '📷 Foto';
   if (msg.type === 'video') return '🎥 Vídeo';
   if (msg.type === 'audio') return '🎤 Áudio';
@@ -2864,7 +3305,257 @@ function formatMsgPreview(msg) {
 }
 
 /* =========================================================
-   5. TELA DE CHAT, BUSCA, REAÇÕES, RESPOSTA, ÁUDIO & ARQUIVOS
+   5. ENQUETES EM GRUPO (DONO OU ADM, 2 A 5 OPÇÕES, ATÉ 7D)
+========================================================= */
+function canUserCreatePoll(grp, handle) {
+  return !!grp && isGroupOwnerOrMod(grp, handle);
+}
+
+function openCreatePollModal() {
+  if (!activeChatId || !state.groups[activeChatId]) return;
+  const grp = state.groups[activeChatId];
+  if (!canUserCreatePoll(grp, state.user.handle)) {
+    showToast('Apenas o Dono ou Adm podem criar enquetes.');
+    return;
+  }
+
+  const box = document.getElementById('genericModalBox');
+  box.innerHTML = `
+    <div class="modal-title">Nova Enquete</div>
+    <label class="field-label">Pergunta da enquete</label>
+    <input id="pollQuestionInput" class="input-ctrl" maxlength="140" placeholder="Ex: Qual horário da partida?">
+
+    <label class="field-label">Opções (mínimo 2, máximo 5)</label>
+    <div id="pollOptionsContainer">
+      <input type="text" class="input-ctrl poll-opt-input" maxlength="80" placeholder="Opção 1">
+      <input type="text" class="input-ctrl poll-opt-input" maxlength="80" placeholder="Opção 2">
+    </div>
+    <button id="btnAddPollOption" type="button" class="btn btn-secondary btn-sm" style="margin-bottom:14px" onclick="addPollOptionField()">+ Adicionar opção</button>
+
+    <label class="field-label">Tipo de voto</label>
+    <select id="pollVoteModeSelect" class="input-ctrl">
+      <option value="single">1 voto por pessoa</option>
+      <option value="multiple">Múltiplas respostas</option>
+    </select>
+
+    <label class="field-label">Duração da enquete</label>
+    <select id="pollDurationSelect" class="input-ctrl">
+      <option value="5h">5 horas</option>
+      <option value="24h" selected>24 horas</option>
+      <option value="3d">3 dias</option>
+      <option value="7d">7 dias</option>
+    </select>
+
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1" onclick="confirmCreatePoll()">Enviar Enquete</button>
+    </div>
+  `;
+  openModal();
+  refreshAddPollOptionBtn();
+}
+
+function addPollOptionField() {
+  const container = document.getElementById('pollOptionsContainer');
+  if (!container) return;
+  const count = container.querySelectorAll('.poll-opt-input').length;
+  if (count >= 5) {
+    showToast('Máximo de 5 opções por enquete.');
+    return;
+  }
+  const idx = count + 1;
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'input-ctrl poll-opt-input';
+  inp.maxLength = 80;
+  inp.placeholder = 'Opção ' + idx;
+  container.appendChild(inp);
+  refreshAddPollOptionBtn();
+}
+
+function refreshAddPollOptionBtn() {
+  const container = document.getElementById('pollOptionsContainer');
+  const btn = document.getElementById('btnAddPollOption');
+  if (!container || !btn) return;
+  const count = container.querySelectorAll('.poll-opt-input').length;
+  btn.style.display = count >= 5 ? 'none' : 'inline-flex';
+}
+
+function durationKeyToMs(key) {
+  switch (key) {
+    case '5h': return 5 * 60 * 60 * 1000;
+    case '24h': return 24 * 60 * 60 * 1000;
+    case '3d': return 3 * 24 * 60 * 60 * 1000;
+    case '7d': return 7 * 24 * 60 * 60 * 1000;
+    default: return 24 * 60 * 60 * 1000;
+  }
+}
+
+function durationKeyToLabel(key) {
+  switch (key) {
+    case '5h': return '5h';
+    case '24h': return '24h';
+    case '3d': return '3d';
+    case '7d': return '7d';
+    default: return '24h';
+  }
+}
+
+function confirmCreatePoll() {
+  if (!activeChatId || !state.groups[activeChatId]) return;
+  const grp = state.groups[activeChatId];
+  if (!canUserCreatePoll(grp, state.user.handle)) {
+    showToast('Apenas o Dono ou Adm podem criar enquetes.');
+    return;
+  }
+
+  const question = (document.getElementById('pollQuestionInput').value || '').trim();
+  if (!question) {
+    showToast('Digite a pergunta da enquete.');
+    return;
+  }
+
+  const rawOpts = Array.from(document.querySelectorAll('.poll-opt-input'))
+    .map(i => i.value.trim())
+    .filter(Boolean);
+
+  if (rawOpts.length < 2) {
+    showToast('Adicione pelo menos 2 opções preenchidas.');
+    return;
+  }
+  if (rawOpts.length > 5) {
+    showToast('A enquete aceita no máximo 5 opções.');
+    return;
+  }
+
+  const voteMode = document.getElementById('pollVoteModeSelect').value === 'multiple' ? 'multiple' : 'single';
+  const durationKey = document.getElementById('pollDurationSelect').value || '24h';
+  const now = Date.now();
+  const expiresAt = now + durationKeyToMs(durationKey);
+
+  const pollData = {
+    question,
+    options: rawOpts.map((label, idx) => ({
+      id: 'opt_' + idx,
+      label,
+      votes: []
+    })),
+    voteMode,
+    durationKey,
+    createdAt: now,
+    expiresAt
+  };
+
+  closeModal();
+  dispatchChatMessage({
+    id: 'poll_' + now + '_' + Math.random().toString(36).slice(2, 6),
+    type: 'poll',
+    pollData
+  });
+}
+
+function isPollExpired(pollData, nowTs = Date.now()) {
+  if (!pollData || !pollData.expiresAt) return false;
+  return nowTs >= pollData.expiresAt;
+}
+
+function applyVoteToPollLocal(pollData, voterHandle, optionIndex) {
+  if (!pollData || !Array.isArray(pollData.options)) return false;
+  if (isPollExpired(pollData)) return false;
+  const opt = pollData.options[optionIndex];
+  if (!opt) return false;
+
+  opt.votes = Array.isArray(opt.votes) ? opt.votes : [];
+  const alreadyVotedThis = opt.votes.includes(voterHandle);
+
+  if (pollData.voteMode === 'single') {
+    pollData.options.forEach(o => {
+      o.votes = (o.votes || []).filter(v => v !== voterHandle);
+    });
+    if (!alreadyVotedThis) {
+      opt.votes.push(voterHandle);
+    }
+  } else {
+    if (alreadyVotedThis) {
+      opt.votes = opt.votes.filter(v => v !== voterHandle);
+    } else {
+      opt.votes.push(voterHandle);
+    }
+  }
+  return true;
+}
+
+function voteInPoll(msgId, optionIndex) {
+  if (!activeChatId || !state.groups[activeChatId]) return;
+  const list = state.messages[activeChatId] || [];
+  const msg = list.find(m => m.id === msgId && m.type === 'poll');
+  if (!msg || !msg.pollData) return;
+
+  if (isPollExpired(msg.pollData)) {
+    showToast('Esta enquete já encerrou.');
+    renderMessages();
+    return;
+  }
+
+  const changed = applyVoteToPollLocal(msg.pollData, state.user.handle, optionIndex);
+  if (!changed) return;
+
+  saveState();
+  renderMessages();
+
+  broadcastGroupPacket(activeChatId, {
+    type: 'POLL_VOTE',
+    chatId: activeChatId,
+    msgId,
+    voter: state.user.handle,
+    optionIndex
+  });
+}
+
+function getPollWinnerSummary(pollData) {
+  const opts = pollData?.options || [];
+  if (!opts.length) return 'Sem votos';
+
+  let maxVotes = 0;
+  opts.forEach(o => {
+    const c = (o.votes || []).length;
+    if (c > maxVotes) maxVotes = c;
+  });
+
+  if (maxVotes === 0) return 'Encerrada sem votos';
+
+  const winners = opts.filter(o => (o.votes || []).length === maxVotes).map(o => o.label);
+  if (winners.length > 1) {
+    return `Empate (${maxVotes} voto${maxVotes > 1 ? 's' : ''}): ${winners.join(', ')}`;
+  }
+  return `Vencedor: ${winners[0]} (${maxVotes} voto${maxVotes > 1 ? 's' : ''})`;
+}
+
+function formatRemainingPollTime(expiresAt, nowTs = Date.now()) {
+  const diff = Math.max(0, expiresAt - nowTs);
+  const totalMin = Math.ceil(diff / 60000);
+  if (totalMin <= 0) return 'Encerrada';
+  if (totalMin < 60) return `Resta ${totalMin}min`;
+  const hours = Math.floor(totalMin / 60);
+  if (hours < 48) return `Restam ${hours}h`;
+  const days = Math.ceil(hours / 24);
+  return `Restam ${days}d`;
+}
+
+function startPollWatcher() {
+  clearInterval(pollWatchTimer);
+  pollWatchTimer = setInterval(() => {
+    if (!activeChatId || !state.groups[activeChatId]) return;
+    const list = state.messages[activeChatId] || [];
+    const hasPoll = list.some(m => m.type === 'poll');
+    if (hasPoll) {
+      renderMessages();
+    }
+  }, 30000);
+}
+
+/* =========================================================
+   6. TELA DE CHAT, BUSCA, REAÇÕES, RESPOSTA, ÁUDIO & ARQUIVOS
 ========================================================= */
 function toggleInChatSearch() {
   inChatSearchOpen = !inChatSearchOpen;
@@ -2891,6 +3582,7 @@ function closeInChatSearch() {
 function getMessageSnippet(msg) {
   if (!msg) return '';
   if (msg.type === 'text') return msg.text || '';
+  if (msg.type === 'poll') return '📊 ' + (msg.pollData?.question || 'Enquete');
   if (msg.type === 'image') return '📷 Foto';
   if (msg.type === 'video') return '🎥 Vídeo';
   if (msg.type === 'audio') return '🎤 Áudio (' + formatDurationMMSS(msg.durationSec || 0) + ')';
@@ -2957,6 +3649,10 @@ function openChat(chatId) {
   saveState();
   renderChatList();
 
+  const grp = isGroup ? state.groups[chatId] : null;
+  const canPoll = isGroup && canUserCreatePoll(grp, state.user.handle);
+
+  document.getElementById('btnCreatePollInChat').style.display = canPoll ? 'inline-block' : 'none';
   document.getElementById('btnAudioCall').style.display = isGroup ? 'none' : 'inline-block';
   document.getElementById('btnVideoCall').style.display = isGroup ? 'none' : 'inline-block';
   document.getElementById('chatDropdown').classList.remove('open');
@@ -2981,6 +3677,7 @@ function closeChat() {
   closeInChatSearch();
   stopActiveAudio();
   activeChatId = null;
+  document.getElementById('btnCreatePollInChat').style.display = 'none';
   document.getElementById('stickerDrawer').classList.remove('open');
   showScreen('screenHome');
   switchHomeTab(activeHomeTab);
@@ -2998,11 +3695,13 @@ function updateChatHeader() {
   if (isGroup) {
     const grp = state.groups[activeChatId];
     titleEl.textContent = grp.name;
-    subEl.textContent = `${grp.members.length} membros • Toque para gerenciar`;
+    subEl.textContent = `${grp.members.length}/${MAX_GROUP_MEMBERS} membros • Toque para gerenciar`;
     avEl.innerHTML = grp.avatar
       ? `<img src="${grp.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`
       : escapeHtml(grp.name[0].toUpperCase());
+    document.getElementById('btnCreatePollInChat').style.display = canUserCreatePoll(grp, state.user.handle) ? 'inline-block' : 'none';
   } else {
+    document.getElementById('btnCreatePollInChat').style.display = 'none';
     const c = state.contacts[activeChatId] || { name: activeChatId, handle: activeChatId, online: false, bio: '' };
     titleEl.textContent = c.name;
     if (c.typing) {
@@ -3035,9 +3734,7 @@ function applyGroupWritePermissions() {
   } else {
     footer.style.display = 'none';
     banner.style.display = 'block';
-    banner.textContent = grp.restrictedMode
-      ? 'Este chat está privado apenas para membros autorizados pelo Dono.'
-      : 'Apenas o Dono e Moderadores podem enviar mensagens neste grupo.';
+    banner.textContent = 'Este chat está privado apenas para Dono, Adm e membros autorizados.';
   }
 }
 
@@ -3049,7 +3746,14 @@ function toggleChatDropdown() {
   }
   const isGroup = !!state.groups[activeChatId];
   if (isGroup) {
-    menu.innerHTML = `<div class="dropdown-item" onclick="document.getElementById('chatDropdown').classList.remove('open'); openChatDetails()">Configurações do Grupo</div>`;
+    const grp = state.groups[activeChatId];
+    const pollItem = canUserCreatePoll(grp, state.user.handle)
+      ? `<div class="dropdown-item" onclick="document.getElementById('chatDropdown').classList.remove('open'); openCreatePollModal()">📊 Criar Enquete</div>`
+      : '';
+    menu.innerHTML = `
+      ${pollItem}
+      <div class="dropdown-item" onclick="document.getElementById('chatDropdown').classList.remove('open'); openChatDetails()">Configurações do Grupo</div>
+    `;
   } else {
     menu.innerHTML = `
       <div class="dropdown-item" onclick="document.getElementById('chatDropdown').classList.remove('open'); openContactInfoModal('${activeChatId}')">Ver Recado / Perfil</div>
@@ -3104,21 +3808,50 @@ function openChatDetails() {
   }
   const grp = state.groups[activeChatId];
   const isOwner = grp.owner === state.user.handle;
+  const isAdmin = isGroupOwnerOrMod(grp, state.user.handle);
+
+  const grpAvatarHtml = grp.avatar
+    ? `<img src="${grp.avatar}" style="width:52px;height:52px;border-radius:50%;object-fit:cover">`
+    : `<div class="avatar" style="width:52px;height:52px;font-size:20px">${escapeHtml((grp.name || '?')[0].toUpperCase())}</div>`;
+
+  let editSectionHtml = '';
+  if (isAdmin) {
+    editSectionHtml = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px;background:var(--bg-surface);border:1px solid var(--border-color);border-radius:10px">
+        ${grpAvatarHtml}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(grp.name)}</div>
+          <div style="font-size:12px;color:var(--text-secondary)">${grp.members.length}/${MAX_GROUP_MEMBERS} membros</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="editGroupNameModal('${grp.id}')">Nome</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="triggerGroupAvatarPick('${grp.id}')">Foto</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openAddMemberToGroupModal('${grp.id}')">+ Adicionar Membro</button>
+        ${canUserCreatePoll(grp, state.user.handle) ? `<button type="button" class="btn btn-primary btn-sm" style="width:auto" onclick="closeModal(); openCreatePollModal()">📊 Criar Enquete</button>` : ''}
+      </div>
+    `;
+  } else {
+    editSectionHtml = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px;background:var(--bg-surface);border:1px solid var(--border-color);border-radius:10px">
+        ${grpAvatarHtml}
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(grp.name)}</div>
+          <div style="font-size:12px;color:var(--text-secondary)">${grp.members.length}/${MAX_GROUP_MEMBERS} membros</div>
+        </div>
+      </div>
+    `;
+  }
 
   let controlsHtml = '';
   if (isOwner) {
     controlsHtml = `
       <div class="setting-row">
         <div class="setting-text">
-          <h4>Membros podem escrever</h4>
-          <p>Permite envio de mensagens por membros comuns</p>
-        </div>
-        <input type="checkbox" ${grp.allowMembersWrite ? 'checked' : ''} onchange="toggleGroupSetting('allowMembersWrite', this.checked)">
-      </div>
-      <div class="setting-row">
-        <div class="setting-text">
           <h4>Privar Chat (Modo Restrito)</h4>
-          <p>Apenas Dono, Mods e autorizados falam no chat</p>
+          <p>Apenas Dono, Adm e autorizados falam no chat</p>
         </div>
         <input type="checkbox" ${grp.restrictedMode ? 'checked' : ''} onchange="toggleGroupSetting('restrictedMode', this.checked)">
       </div>
@@ -3126,31 +3859,48 @@ function openChatDetails() {
   }
 
   const membersHtml = grp.members.map(m => {
-    const role = m === grp.owner ? 'Dono' : ((grp.mods || []).includes(m) ? 'Mod' : 'Membro');
+    const isMod = (grp.mods || []).includes(m);
+    const role = m === grp.owner ? 'Dono' : (isMod ? 'Adm' : 'Membro');
     const isAllowed = (grp.allowedMembers || []).includes(m);
-    let ownerBtns = '';
-    if (isOwner && m !== grp.owner) {
-      ownerBtns = `
-        <div style="display:flex;gap:4px;margin-top:4px">
-          <button class="btn btn-secondary btn-sm" onclick="toggleGroupMod('${m}')">${role === 'Mod' ? 'Remover Mod' : 'Tornar Mod'}</button>
-          ${grp.restrictedMode && role === 'Membro' ? `<button class="btn btn-secondary btn-sm" onclick="toggleGroupAllowed('${m}')">${isAllowed ? '✅ Autorizado' : 'Autorizar'}</button>` : ''}
-        </div>
-      `;
+    let actionBtns = '';
+
+    if (m !== grp.owner) {
+      const btns = [];
+      if (isOwner) {
+        btns.push(`<button type="button" class="btn btn-secondary btn-sm" onclick="toggleGroupMod('${m}')">${isMod ? 'Remover Adm' : 'Tornar Adm'}</button>`);
+        if (grp.restrictedMode && !isMod) {
+          btns.push(`<button type="button" class="btn btn-secondary btn-sm" onclick="toggleGroupAllowed('${m}')">${isAllowed ? '✅ Autorizado' : 'Autorizar'}</button>`);
+        }
+        btns.push(`<button type="button" class="btn btn-danger btn-sm" onclick="kickMemberFromGroup('${grp.id}', '${m}')">Expulsar</button>`);
+      } else if (isAdmin && !isMod) {
+        btns.push(`<button type="button" class="btn btn-danger btn-sm" onclick="kickMemberFromGroup('${grp.id}', '${m}')">Expulsar</button>`);
+      }
+      if (btns.length) {
+        actionBtns = `<div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">${btns.join('')}</div>`;
+      }
     }
+
     return `
       <div style="padding:8px 0;border-bottom:1px solid var(--border-color)">
         <div style="font-size:14px;font-weight:600">${escapeHtml(m)} <span style="color:var(--accent);font-size:12px">[${role}]</span></div>
-        ${ownerBtns}
+        ${actionBtns}
       </div>
     `;
   }).join('');
 
+  const deleteBtnHtml = isOwner
+    ? `<button type="button" class="btn btn-danger" style="width:100%;margin-top:8px" onclick="openDeleteGroupModal('${grp.id}')">Excluir Grupo</button>`
+    : '';
+
   document.getElementById('genericModalBox').innerHTML = `
-    <div class="modal-title">${escapeHtml(grp.name)}</div>
+    <div class="modal-title">Gerenciar Grupo</div>
+    ${editSectionHtml}
     ${controlsHtml}
-    <div class="section-title" style="margin-top:12px">Membros e Cargos</div>
+    <div class="section-title" style="margin-top:12px">Membros e Cargos (${grp.members.length}/${MAX_GROUP_MEMBERS})</div>
     <div>${membersHtml}</div>
-    <button class="btn btn-primary" style="margin-top:14px" onclick="closeModal()">Fechar</button>
+    <button type="button" class="btn btn-secondary" style="width:100%;margin-top:14px;color:var(--danger)" onclick="openLeaveGroupModal('${grp.id}')">Sair do Grupo</button>
+    ${deleteBtnHtml}
+    <button type="button" class="btn btn-primary" style="margin-top:8px" onclick="closeModal()">Fechar</button>
   `;
   openModal();
 }
@@ -3508,12 +4258,58 @@ function linkifyText(raw) {
   });
 }
 
+function renderPollBubble(msg) {
+  const pd = msg.pollData || {};
+  const opts = pd.options || [];
+  const expired = isPollExpired(pd);
+  const totalVotes = opts.reduce((acc, o) => acc + ((o.votes || []).length), 0);
+  const modeLabel = pd.voteMode === 'multiple' ? 'Múltiplas respostas' : '1 voto';
+  const timeLabel = expired ? 'Encerrada' : `${durationKeyToLabel(pd.durationKey)} • ${formatRemainingPollTime(pd.expiresAt)}`;
+
+  const optsHtml = opts.map((o, idx) => {
+    const votesArr = o.votes || [];
+    const count = votesArr.length;
+    const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+    const votedByMe = votesArr.includes(state.user.handle);
+    const disabledAttr = expired ? 'disabled' : '';
+
+    return `
+      <button type="button" class="poll-opt-btn ${votedByMe ? 'voted' : ''}" ${disabledAttr} onclick="event.stopPropagation(); voteInPoll('${msg.id}', ${idx})">
+        <div class="poll-opt-top">
+          <span>${votedByMe ? '✅ ' : ''}${escapeHtml(o.label)}</span>
+          <span>${count} (${pct}%)</span>
+        </div>
+        <div class="poll-bar-bg">
+          <div class="poll-bar-fill" style="width:${pct}%"></div>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  const winnerHtml = expired
+    ? `<div class="poll-winner-box">🏆 ${escapeHtml(getPollWinnerSummary(pd))}</div>`
+    : '';
+
+  return `
+    <div class="poll-card">
+      <div class="poll-question">📊 ${escapeHtml(pd.question || '')}</div>
+      <div class="poll-meta-tag">${modeLabel} • ${timeLabel} • ${totalVotes} voto${totalVotes === 1 ? '' : 's'}</div>
+      <div>${optsHtml}</div>
+      ${winnerHtml}
+    </div>
+  `;
+}
+
 function renderMessages() {
   const area = document.getElementById('messagesArea');
   const searchQ = (document.getElementById('inChatSearchInput')?.value || '').trim().toLowerCase();
   const fullList = [...(state.messages[activeChatId] || [])].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
   const list = searchQ
-    ? fullList.filter(m => (m.type === 'text' && (m.text || '').toLowerCase().includes(searchQ)) || (m.senderName || m.sender || '').toLowerCase().includes(searchQ))
+    ? fullList.filter(m =>
+        (m.type === 'text' && (m.text || '').toLowerCase().includes(searchQ)) ||
+        (m.type === 'poll' && (m.pollData?.question || '').toLowerCase().includes(searchQ)) ||
+        (m.senderName || m.sender || '').toLowerCase().includes(searchQ)
+      )
     : fullList;
   const isGroup = !!state.groups[activeChatId];
 
@@ -3525,7 +4321,7 @@ function renderMessages() {
   area.innerHTML = list.map(m => {
     const isOut = m.sender === state.user.handle;
     const isStickerLike = m.type === 'sticker' || m.type === 'gif';
-    const senderHeader = (isGroup && !isOut) ? `<div class="msg-sender">${escapeHtml(m.senderName || m.sender)}</div>` : '';
+    const senderHeader = isGroup ? `<div class="msg-sender">${escapeHtml(m.senderName || m.sender)}</div>` : '';
 
     const quotedHtml = m.replyTo
       ? `<div class="msg-quoted-box" onclick="event.stopPropagation(); scrollToQuotedMessage('${escapeHtml(m.replyTo.id)}')">
@@ -3537,6 +4333,8 @@ function renderMessages() {
     let contentHtml = '';
     if (m.type === 'text') {
       contentHtml = `<div>${linkifyText(m.text)}</div>`;
+    } else if (m.type === 'poll') {
+      contentHtml = renderPollBubble(m);
     } else if (m.type === 'audio') {
       const key = 'msg_' + m.id;
       const isPlayingThis = activeAudioEl && activeAudioKey === key && !activeAudioEl.paused;
@@ -3663,7 +4461,7 @@ function openMessageContextMenu(msgId) {
 
   const isMine = msg.sender === state.user.handle;
   const grp = state.groups[activeChatId];
-  const isModOrOwner = grp && (grp.owner === state.user.handle || (grp.mods || []).includes(state.user.handle));
+  const isModOrOwner = grp && isGroupOwnerOrMod(grp, state.user.handle);
   const canDeleteAll = isMine || isModOrOwner;
   const isStickerOrGif = msg.type === 'sticker' || msg.type === 'gif';
 
@@ -3760,7 +4558,7 @@ function deleteMessageForAll(msgId) {
 }
 
 /* =========================================================
-   6. FIGURINHAS, GIFS (COM ÁUDIO) E ROUBAR/BAIXAR
+   7. FIGURINHAS, GIFS (COM ÁUDIO) E ROUBAR/BAIXAR
 ========================================================= */
 function toggleStickerDrawer() {
   const d = document.getElementById('stickerDrawer');
@@ -3861,11 +4659,17 @@ function downloadStickerFromChat(msgId) {
 }
 
 /* =========================================================
-   7. ENVIO DE FOTOS, VÍDEOS, ÁUDIO NATIVO E ARQUIVOS ATÉ 1 GB
+   8. ENVIO DE FOTOS, VÍDEOS, ÁUDIO NATIVO E ARQUIVOS ATÉ 1 GB
 ========================================================= */
 function openAttachMenu() {
+  const isGroup = !!state.groups[activeChatId];
+  const pollBtn = (isGroup && canUserCreatePoll(state.groups[activeChatId], state.user.handle))
+    ? `<button class="action-list-btn" onclick="closeModal(); openCreatePollModal()">📊 Criar Enquete</button>`
+    : '';
+
   document.getElementById('genericModalBox').innerHTML = `
     <div class="modal-title">Enviar Mídia ou Arquivo</div>
+    ${pollBtn}
     <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputPhotoVid').click()">🖼️ Foto ou Vídeo da Galeria</button>
     <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputAudioCapture').click()">🎙️ Gravar Áudio do Aparelho</button>
     <button class="action-list-btn" onclick="closeModal(); document.getElementById('inputAnyFile').click()">📁 Arquivo (Máximo 1 GB)</button>
@@ -4026,7 +4830,7 @@ async function downloadChatFile(fileId, fileName) {
 }
 
 /* =========================================================
-   8. CHAMADAS DE ÁUDIO E VÍDEO + POP-UP (PiP) + TELA CHEIA
+   9. CHAMADAS DE ÁUDIO E VÍDEO + POP-UP (PiP) + TELA CHEIA
 ========================================================= */
 function ensureVoiceCallPipSource(peerLabel) {
   if (!pipCanvas) {
@@ -4414,7 +5218,7 @@ function cleanupCallUI() {
 }
 
 /* =========================================================
-   9. CONFIGURAÇÕES, RECADO, TEMAS, FIGURINHAS & CACHE
+   10. CONFIGURAÇÕES, RECADO, TEMAS, FIGURINHAS & CACHE
 ========================================================= */
 function openSettings() {
   state.user.bio = state.user.bio || 'Disponível no EcoZap';
@@ -4699,13 +5503,13 @@ function changeMediaQuality(val) {
 
 async function clearOldMediaCache() {
   Object.keys(state.messages).forEach(chatId => {
-    state.messages[chatId] = state.messages[chatId].filter(m => m.type === 'text');
+    state.messages[chatId] = state.messages[chatId].filter(m => m.type === 'text' || m.type === 'poll');
   });
   await clearAllIDBFiles();
   saveState();
   updateStorageCounter();
   renderChatList();
-  showToast('Mídias antigas apagadas! Mensagens de texto mantidas.');
+  showToast('Mídias antigas apagadas! Mensagens de texto e enquetes mantidas.');
 }
 
 /* =========================================================
