@@ -19,24 +19,6 @@ O **EcoZap** é uma aplicação web/mobile desenvolvida em HTML5, CSS3 e JavaScr
 
 ---
 
-## Mega Atualização (Grupos e Enquetes)
-
-Planejamento da próxima grande versão do **EcoZap**:
-
-- **Gestão de Grupos:**
-  - Edição de **nome** e **foto** do grupo após a criação.
-  - Limite de até **50 membros** por grupo.
-  - Ações de **expulsar membro** e **selecionar/remover administrador (`adm`)**.
-  - Exibição do **nome do remetente acima da mensagem** exclusivamente em conversas em grupo.
-- **Enquetes em Grupo (Dono e Administradores):**
-  - Criação restrita ao **dono** ou **administradores (`adm`)**.
-  - De **2 a 5 opções** de resposta (com adição dinâmica de opções até o limite de 5).
-  - Configuração de **voto único** ou **múltiplas respostas**.
-  - Duração/expiração em **5 horas**, **24 horas**, **3 dias** ou **7 dias** (máximo de 7 dias).
-  - Exibição automática do **vencedor** ao encerrar o prazo, mantendo o fluxo normal das demais mensagens na conversa.
-
----
-
 ## Tecnologias Utilizadas
 - **HTML5 & CSS3** (variáveis CSS, temas claro/escuro, layout responsivo mobile-first)
 - **JavaScript (ES6+)**
